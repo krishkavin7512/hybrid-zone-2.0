@@ -138,7 +138,7 @@ export function initBuilder() {
   update();
 }
 
-// ───────── Floating buttons: hidden over the hero and the final section ─────────
+// ───────── Floating buttons: hidden whenever the section already shows its own WhatsApp button ─────────
 export function initDock() {
   const dock = qs('[data-dock]');
   const seen = new Set();
@@ -146,5 +146,5 @@ export function initDock() {
     es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
     dock.classList.toggle('is-on', seen.size === 0);
   });
-  [qs('.hero'), qs('.join'), qs('.footer')].forEach((el) => io.observe(el));
+  [qs('.hero'), qs('.kids__bar .btn'), qs('.visit__ctas'), qs('.join'), qs('.footer')].forEach((el) => io.observe(el));
 }

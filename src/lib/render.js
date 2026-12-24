@@ -105,7 +105,7 @@ function renderMap() {
       frame.src = CONTACT.mapEmbedUrl;
       io.disconnect();
     },
-    { rootMargin: '800px' }
+    { rootMargin: '400px' }
   );
   io.observe(frame);
 }

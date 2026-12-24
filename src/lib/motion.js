@@ -12,11 +12,12 @@ export function heroIntro() {
   gsap.set('.doors', { display: 'flex' });
   return gsap
     .timeline({ paused: true, onComplete: () => qs('.doors')?.remove() })
-    .to('.doors i:first-child', { xPercent: -101, duration: 1.15, ease: 'expo.inOut' }, 0.1)
-    .to('.doors i:last-child', { xPercent: 101, duration: 1.15, ease: 'expo.inOut' }, 0.1)
-    .fromTo('.hero__media img', { scale: 1.25 }, { scale: 1, duration: 2.2, ease: EASE }, 0.3)
-    .from('.hero__title span', { yPercent: 60, opacity: 0, duration: 1.1, ease: EASE, stagger: 0.09 }, 0.65)
-    .from('[data-hero-fade]', { y: 24, opacity: 0, duration: 1, ease: EASE }, 1);
+    .to('.doors i:first-child', { xPercent: -101, duration: 0.9, ease: 'expo.inOut' }, 0)
+    .to('.doors i:last-child', { xPercent: 101, duration: 0.9, ease: 'expo.inOut' }, 0)
+    .fromTo('.hero__media img', { scale: 1.25 }, { scale: 1, duration: 1.8, ease: EASE }, 0.2)
+    // no fade here: the doors already hide the headline, and fading it only makes it arrive later
+    .from('.hero__title span', { yPercent: 45, duration: 1, ease: EASE, stagger: 0.07 }, 0.35)
+    .from('[data-hero-fade]', { y: 24, opacity: 0, duration: 0.8, ease: EASE }, 0.55);
 }
 
 function heroScroll() {
@@ -105,7 +106,11 @@ function floors(lenis) {
   });
   setActive(0);
   buttons.forEach((b, i) =>
-    b.addEventListener('click', () => lenis.scrollTo(st.start + (stops[i] / total) * (st.end - st.start), { duration: 1.6 }))
+    b.addEventListener('click', () => {
+      const y = st.start + (stops[i] / total) * (st.end - st.start);
+      if (lenis) lenis.scrollTo(y, { duration: 1.6 });
+      else window.scrollTo({ top: y, behavior: 'smooth' });
+    })
   );
 }
 
@@ -116,12 +121,12 @@ function scenes() {
   gsap.from('.bar__track i', { scaleX: 0, duration: 1.4, ease: EASE, stagger: 0.07, scrollTrigger: once('.reviews__side') });
 }
 
-export function initMotion(lenis) {
-  heroScroll();
-  marquee();
-  counters();
-  floors(lenis);
-  headings();
-  fades();
-  scenes();
+const pause = () => (window.scheduler?.yield ? window.scheduler.yield() : new Promise((r) => setTimeout(r)));
+
+// Set up in small steps, so a slow phone can still answer taps in between
+export async function initMotion(lenis) {
+  for (const step of [heroScroll, marquee, counters, () => floors(lenis), headings, fades, scenes]) {
+    step();
+    await pause();
+  }
 }

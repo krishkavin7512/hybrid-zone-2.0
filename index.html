@@ -12,6 +12,8 @@
     <meta property="og:url" content="https://hybridzone2.vercel.app/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:type" content="website" />
+    <link rel="preload" href="/src/fonts/big-shoulders-900.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <script>document.documentElement.classList.add('js')</script>
   </head>
@@ -48,8 +50,10 @@
     <main id="top">
       <section class="hero">
         <picture class="hero__media">
-          <source media="(max-width: 700px)" srcset="/images/l1-floor.jpg" />
-          <img src="/images/hero.jpg" alt="The orange strength floor at Hybrid Zone 2.0" fetchpriority="high" />
+          <source media="(max-width: 700px) and (orientation: portrait)" type="image/avif" srcset="/images/l1-floor-540.avif 540w, /images/l1-floor-860.avif 860w, /images/l1-floor-1069.avif 1069w" sizes="80vw" />
+          <source media="(max-width: 700px) and (orientation: portrait)" type="image/webp" srcset="/images/l1-floor-540.webp 540w, /images/l1-floor-860.webp 860w, /images/l1-floor-1069.webp 1069w" sizes="80vw" />
+          <source type="image/avif" srcset="/images/hero-960.avif 960w, /images/hero-1600.avif 1600w, /images/hero-2400.avif 2400w" sizes="max(100vw, 178vh)" />
+          <img src="/images/hero-1600.webp" srcset="/images/hero-960.webp 960w, /images/hero-1600.webp 1600w, /images/hero-2400.webp 2400w" sizes="max(100vw, 178vh)" width="1600" height="900" alt="The orange strength floor at Hybrid Zone 2.0" fetchpriority="high" />
         </picture>
         <div class="hero__body">
           <h1 class="hero__title" data-hero-title><span>Train on</span> <span>every</span> <span>level.</span></h1>
@@ -79,9 +83,9 @@
         <div class="floors__stage">
           <article class="floor" data-floor>
             <div class="floor__cols">
-              <div class="floor__col"><img src="/images/l1-dumbbells.jpg" alt="Rows of chrome dumbbells against an orange wall" /></div>
-              <div class="floor__col"><img src="/images/l1-floor.jpg" alt="The orange strength floor with bumper plates" /></div>
-              <div class="floor__col"><img src="/images/l1-machines.jpg" alt="Cable machines on the strength floor" /></div>
+              <div class="floor__col"><picture><source type="image/avif" srcset="/images/l1-dumbbells-540.avif 540w, /images/l1-dumbbells-860.avif 860w, /images/l1-dumbbells-1069.avif 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" /><img src="/images/l1-dumbbells-860.webp" srcset="/images/l1-dumbbells-540.webp 540w, /images/l1-dumbbells-860.webp 860w, /images/l1-dumbbells-1069.webp 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" width="860" height="1529" alt="Rows of chrome dumbbells against an orange wall" loading="lazy" decoding="async" /></picture></div>
+              <div class="floor__col"><picture><source type="image/avif" srcset="/images/l1-floor-540.avif 540w, /images/l1-floor-860.avif 860w, /images/l1-floor-1069.avif 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" /><img src="/images/l1-floor-860.webp" srcset="/images/l1-floor-540.webp 540w, /images/l1-floor-860.webp 860w, /images/l1-floor-1069.webp 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" width="860" height="1529" alt="The orange strength floor with bumper plates" loading="lazy" decoding="async" /></picture></div>
+              <div class="floor__col"><picture><source type="image/avif" srcset="/images/l1-machines-540.avif 540w, /images/l1-machines-860.avif 860w, /images/l1-machines-1069.avif 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" /><img src="/images/l1-machines-860.webp" srcset="/images/l1-machines-540.webp 540w, /images/l1-machines-860.webp 860w, /images/l1-machines-1069.webp 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" width="860" height="1529" alt="Cable machines on the strength floor" loading="lazy" decoding="async" /></picture></div>
             </div>
             <div class="floor__text">
               <h3 class="floor__title">The strength floor</h3>
@@ -93,9 +97,9 @@
           </article>
           <article class="floor" data-floor>
             <div class="floor__cols">
-              <div class="floor__col"><img src="/images/l2-treadmills.jpg" alt="Treadmills under hexagon ceiling lights" /></div>
-              <div class="floor__col"><img src="/images/l2-hyrox.jpg" alt="Sandbags and steps beside the red HYROX track" /></div>
-              <div class="floor__col"><img src="/images/l2-legs.jpg" alt="Leg machines under hexagon lights" /></div>
+              <div class="floor__col"><picture><source type="image/avif" srcset="/images/l2-treadmills-540.avif 540w, /images/l2-treadmills-860.avif 860w, /images/l2-treadmills-1069.avif 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" /><img src="/images/l2-treadmills-860.webp" srcset="/images/l2-treadmills-540.webp 540w, /images/l2-treadmills-860.webp 860w, /images/l2-treadmills-1069.webp 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" width="860" height="1529" alt="Treadmills under hexagon ceiling lights" loading="lazy" decoding="async" /></picture></div>
+              <div class="floor__col"><picture><source type="image/avif" srcset="/images/l2-hyrox-540.avif 540w, /images/l2-hyrox-860.avif 860w, /images/l2-hyrox-1069.avif 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" /><img src="/images/l2-hyrox-860.webp" srcset="/images/l2-hyrox-540.webp 540w, /images/l2-hyrox-860.webp 860w, /images/l2-hyrox-1069.webp 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" width="860" height="1529" alt="Sandbags and steps beside the red HYROX track" loading="lazy" decoding="async" /></picture></div>
+              <div class="floor__col"><picture><source type="image/avif" srcset="/images/l2-legs-540.avif 540w, /images/l2-legs-860.avif 860w, /images/l2-legs-1069.avif 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" /><img src="/images/l2-legs-860.webp" srcset="/images/l2-legs-540.webp 540w, /images/l2-legs-860.webp 860w, /images/l2-legs-1069.webp 1069w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" width="860" height="1529" alt="Leg machines under hexagon lights" loading="lazy" decoding="async" /></picture></div>
             </div>
             <div class="floor__text">
               <h3 class="floor__title">Cardio and HYROX</h3>
@@ -107,9 +111,9 @@
           </article>
           <article class="floor" data-floor>
             <div class="floor__cols">
-              <div class="floor__col"><img src="/images/roof-bars.jpg" alt="Pull-up bars on the rooftop turf" /></div>
-              <div class="floor__col"><img src="/images/roof-turf.jpg" alt="Open rooftop turf with safety nets" /></div>
-              <div class="floor__col"><img src="/images/roof-rings.jpg" alt="Rings and a rowing machine under the rooftop cover" /></div>
+              <div class="floor__col"><picture><source type="image/avif" srcset="/images/roof-bars-540.avif 540w, /images/roof-bars-860.avif 860w, /images/roof-bars-1200.avif 1200w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" /><img src="/images/roof-bars-860.webp" srcset="/images/roof-bars-540.webp 540w, /images/roof-bars-860.webp 860w, /images/roof-bars-1200.webp 1200w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" width="860" height="1147" alt="Pull-up bars on the rooftop turf" loading="lazy" decoding="async" /></picture></div>
+              <div class="floor__col"><picture><source type="image/avif" srcset="/images/roof-turf-540.avif 540w, /images/roof-turf-860.avif 860w, /images/roof-turf-1200.avif 1200w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" /><img src="/images/roof-turf-860.webp" srcset="/images/roof-turf-540.webp 540w, /images/roof-turf-860.webp 860w, /images/roof-turf-1200.webp 1200w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" width="860" height="1147" alt="Open rooftop turf with safety nets" loading="lazy" decoding="async" /></picture></div>
+              <div class="floor__col"><picture><source type="image/avif" srcset="/images/roof-rings-540.avif 540w, /images/roof-rings-860.avif 860w, /images/roof-rings-1200.avif 1200w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" /><img src="/images/roof-rings-860.webp" srcset="/images/roof-rings-540.webp 540w, /images/roof-rings-860.webp 860w, /images/roof-rings-1200.webp 1200w" sizes="(max-width: 900px) and (orientation: portrait) 80vw, max(34vw, 57vh)" width="860" height="1147" alt="Rings and a rowing machine under the rooftop cover" loading="lazy" decoding="async" /></picture></div>
             </div>
             <div class="floor__text">
               <h3 class="floor__title">The rooftop</h3>
@@ -136,7 +140,7 @@
           </div>
           <ul class="panels" data-panels>
             <li class="panel is-active">
-              <img src="/images/l2-hyrox.jpg" alt="" loading="lazy" style="object-position: 50% 88%" />
+              <picture><source type="image/avif" srcset="/images/l2-hyrox-540.avif 540w, /images/l2-hyrox-860.avif 860w, /images/l2-hyrox-1069.avif 1069w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/l2-hyrox-860.webp" srcset="/images/l2-hyrox-540.webp 540w, /images/l2-hyrox-860.webp 860w, /images/l2-hyrox-1069.webp 1069w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1529" alt="" loading="lazy" decoding="async" style="object-position: 50% 88%" /></picture>
               <h3><button class="panel__btn" type="button" aria-expanded="true" aria-controls="p0"><span>HYROX</span></button></h3>
               <div class="panel__body" id="p0">
                 <p class="panel__name" aria-hidden="true">HYROX</p>
@@ -144,7 +148,7 @@
               </div>
             </li>
             <li class="panel">
-              <img src="/images/p-strength.jpg" alt="" loading="lazy" />
+              <picture><source type="image/avif" srcset="/images/p-strength-540.avif 540w, /images/p-strength-860.avif 860w, /images/p-strength-1069.avif 1069w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/p-strength-860.webp" srcset="/images/p-strength-540.webp 540w, /images/p-strength-860.webp 860w, /images/p-strength-1069.webp 1069w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1529" alt="" loading="lazy" decoding="async" /></picture>
               <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p1"><span>Strength</span></button></h3>
               <div class="panel__body" id="p1">
                 <p class="panel__name" aria-hidden="true">Strength</p>
@@ -152,7 +156,7 @@
               </div>
             </li>
             <li class="panel">
-              <img src="/images/p-crossfit.jpg" alt="" loading="lazy" />
+              <picture><source type="image/avif" srcset="/images/p-crossfit-540.avif 540w, /images/p-crossfit-860.avif 860w, /images/p-crossfit-1200.avif 1200w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/p-crossfit-860.webp" srcset="/images/p-crossfit-540.webp 540w, /images/p-crossfit-860.webp 860w, /images/p-crossfit-1200.webp 1200w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1147" alt="" loading="lazy" decoding="async" /></picture>
               <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p2"><span>CrossFit</span></button></h3>
               <div class="panel__body" id="p2">
                 <p class="panel__name" aria-hidden="true">CrossFit</p>
@@ -160,7 +164,7 @@
               </div>
             </li>
             <li class="panel">
-              <img src="/images/roof-rings.jpg" alt="" loading="lazy" />
+              <picture><source type="image/avif" srcset="/images/roof-rings-540.avif 540w, /images/roof-rings-860.avif 860w, /images/roof-rings-1200.avif 1200w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/roof-rings-860.webp" srcset="/images/roof-rings-540.webp 540w, /images/roof-rings-860.webp 860w, /images/roof-rings-1200.webp 1200w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1147" alt="" loading="lazy" decoding="async" /></picture>
               <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p3"><span>Calisthenics</span></button></h3>
               <div class="panel__body" id="p3">
                 <p class="panel__name" aria-hidden="true">Calisthenics</p>
@@ -168,7 +172,7 @@
               </div>
             </li>
             <li class="panel">
-              <img src="/images/p-cardio.jpg" alt="" loading="lazy" />
+              <picture><source type="image/avif" srcset="/images/p-cardio-540.avif 540w, /images/p-cardio-860.avif 860w, /images/p-cardio-1069.avif 1069w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/p-cardio-860.webp" srcset="/images/p-cardio-540.webp 540w, /images/p-cardio-860.webp 860w, /images/p-cardio-1069.webp 1069w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1529" alt="" loading="lazy" decoding="async" /></picture>
               <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p4"><span>Cardio</span></button></h3>
               <div class="panel__body" id="p4">
                 <p class="panel__name" aria-hidden="true">Cardio</p>
@@ -176,7 +180,7 @@
               </div>
             </li>
             <li class="panel">
-              <img src="/images/p-rehab.jpg" alt="" loading="lazy" />
+              <picture><source type="image/avif" srcset="/images/p-rehab-540.avif 540w, /images/p-rehab-860.avif 860w, /images/p-rehab-1069.avif 1069w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/p-rehab-860.webp" srcset="/images/p-rehab-540.webp 540w, /images/p-rehab-860.webp 860w, /images/p-rehab-1069.webp 1069w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1529" alt="" loading="lazy" decoding="async" /></picture>
               <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p5"><span>Sports and rehab</span></button></h3>
               <div class="panel__body" id="p5">
                 <p class="panel__name" aria-hidden="true">Sports and rehab</p>
@@ -184,7 +188,7 @@
               </div>
             </li>
             <li class="panel">
-              <img src="/images/roof-turf.jpg" alt="" loading="lazy" />
+              <picture><source type="image/avif" srcset="/images/roof-turf-540.avif 540w, /images/roof-turf-860.avif 860w, /images/roof-turf-1200.avif 1200w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/roof-turf-860.webp" srcset="/images/roof-turf-540.webp 540w, /images/roof-turf-860.webp 860w, /images/roof-turf-1200.webp 1200w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1147" alt="" loading="lazy" decoding="async" /></picture>
               <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p6"><span>Boxing and bootcamp</span></button></h3>
               <div class="panel__body" id="p6">
                 <p class="panel__name" aria-hidden="true">Boxing and bootcamp</p>
@@ -197,8 +201,10 @@
 
       <section class="kids" id="kids">
         <picture class="kids__media">
-          <source media="(max-width: 700px)" srcset="/images/roof-turf.jpg" />
-          <img src="/images/kids-wide.jpg" alt="The open rooftop turf at Hybrid Zone 2.0" loading="lazy" />
+          <source media="(max-width: 700px) and (orientation: portrait)" type="image/avif" srcset="/images/roof-turf-540.avif 540w, /images/roof-turf-860.avif 860w, /images/roof-turf-1200.avif 1200w" sizes="80vw" />
+          <source media="(max-width: 700px) and (orientation: portrait)" type="image/webp" srcset="/images/roof-turf-540.webp 540w, /images/roof-turf-860.webp 860w, /images/roof-turf-1200.webp 1200w" sizes="80vw" />
+          <source type="image/avif" srcset="/images/kids-wide-960.avif 960w, /images/kids-wide-1600.avif 1600w, /images/kids-wide-2400.avif 2400w" sizes="max(100vw, 200vh)" />
+          <img src="/images/kids-wide-1600.webp" srcset="/images/kids-wide-960.webp 960w, /images/kids-wide-1600.webp 1600w, /images/kids-wide-2400.webp 2400w" sizes="max(100vw, 200vh)" width="1600" height="917" alt="The open rooftop turf at Hybrid Zone 2.0" loading="lazy" decoding="async" />
         </picture>
         <h2 class="kids__title" data-split>Hybrid Kids Athletix</h2>
         <div class="kids__bar">
@@ -237,7 +243,7 @@
       </section>
 
       <section class="visit" id="visit">
-        <figure class="visit__photo"><img src="/images/orange-floor.jpg" alt="The full length of the orange strength floor at Hybrid Zone 2.0" loading="lazy" /></figure>
+        <figure class="visit__photo"><picture><source type="image/avif" srcset="/images/orange-floor-960.avif 960w, /images/orange-floor-1600.avif 1600w, /images/orange-floor-2068.avif 2068w" sizes="100vw" /><img src="/images/orange-floor-1600.webp" srcset="/images/orange-floor-960.webp 960w, /images/orange-floor-1600.webp 1600w, /images/orange-floor-2068.webp 2068w" sizes="100vw" width="1600" height="957" alt="The full length of the orange strength floor at Hybrid Zone 2.0" loading="lazy" decoding="async" /></picture></figure>
         <div class="visit__info">
           <h2 class="title" data-split>Look for the<br /><span class="o">orange building</span></h2>
           <p class="status" data-status><i></i><span class="status__text">Checking hours</span></p>

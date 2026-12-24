@@ -1,5 +1,4 @@
-import '@fontsource-variable/big-shoulders-display';
-import '@fontsource-variable/inter-tight/index.css';
+import './styles/fonts.css';
 import 'lenis/dist/lenis.css';
 import './styles/main.css';
 
@@ -27,8 +26,10 @@ initPanels();
 initBuilder();
 initDock();
 
+// Phones and tablets already scroll smoothly, so smooth scrolling only runs with a mouse or trackpad
+const touch = window.matchMedia('(pointer: coarse)').matches;
 let lenis = null;
-if (!reduced) {
+if (!reduced && !touch) {
   lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -40,18 +41,19 @@ initHeader(lenis);
 initMenu(lenis);
 
 const fonts = Promise.all([
-  document.fonts.load('900 1em "Big Shoulders Display Variable"'),
-  document.fonts.load('400 1em "Inter Tight Variable"'),
+  document.fonts.load('900 1em "Big Shoulders"'),
+  document.fonts.load('400 1em "Inter Tight"'),
 ]).catch(() => {});
 const heroImg = document.querySelector('.hero__media img');
 const heroReady = heroImg.complete ? Promise.resolve() : new Promise((r) => (heroImg.onload = heroImg.onerror = r));
 // never hold the page hostage to a slow network
-const timeout = new Promise((r) => setTimeout(r, 2500));
+const timeout = new Promise((r) => setTimeout(r, 1200));
 
-Promise.race([Promise.all([fonts, heroReady]), timeout]).then(() => {
+Promise.race([Promise.all([fonts, heroReady]), timeout]).then(async () => {
   // keep the timeline inside this callback: GSAP timelines are thenable, so never return one from a promise
   const intro = reduced ? null : heroIntro();
-  if (!reduced) initMotion(lenis);
+  // if an animation ever fails, the doors must still open
+  if (!reduced) await initMotion(lenis).catch(console.error);
   document.body.classList.remove('is-loading');
   ScrollTrigger.refresh();
   intro?.play();
