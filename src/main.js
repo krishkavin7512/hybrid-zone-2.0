@@ -9,7 +9,7 @@ import Lenis from 'lenis';
 
 import { render } from './lib/render.js';
 import { heroIntro, initMotion } from './lib/motion.js';
-import { initBuilder, initDock, initHeader, initMenu, initPanels, initStatus } from './lib/ui.js';
+import { initBuilder, initDock, initHeader, initHours, initMenu, initPanels } from './lib/ui.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -21,7 +21,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 
 render();
-initStatus();
+initHours();
 initPanels();
 initBuilder();
 initDock();
@@ -44,17 +44,23 @@ const fonts = Promise.all([
   document.fonts.load('900 1em "Big Shoulders"'),
   document.fonts.load('400 1em "Inter Tight"'),
 ]).catch(() => {});
-const heroImg = document.querySelector('.hero__media img');
-const heroReady = heroImg.complete ? Promise.resolve() : new Promise((r) => (heroImg.onload = heroImg.onerror = r));
+// The 3D steel bars load on their own. Until they are ready, or if they can't run, a plain steel version shows.
+const bars = navigator.connection?.saveData
+  ? Promise.resolve(null)
+  : import('./lib/bars.js').then((m) => m.createBars(document.querySelector('[data-bars]'), { still: reduced })).catch(() => null);
+let opened = false;
 // never hold the page hostage to a slow network
-const timeout = new Promise((r) => setTimeout(r, 1200));
+const timeout = new Promise((r) => setTimeout(r, 1500));
 
-Promise.race([Promise.all([fonts, heroReady]), timeout]).then(async () => {
+Promise.race([Promise.all([fonts, bars]), timeout]).then(async () => {
   // keep the timeline inside this callback: GSAP timelines are thenable, so never return one from a promise
   const intro = reduced ? null : heroIntro();
   // if an animation ever fails, the doors must still open
   if (!reduced) await initMotion(lenis).catch(console.error);
   document.body.classList.remove('is-loading');
   ScrollTrigger.refresh();
+  // ready in time: the bars roll into place as the doors open. Late: they fade in quietly.
+  bars.then((b) => b?.play(!opened));
   intro?.play();
+  setTimeout(() => (opened = true), 300);
 });

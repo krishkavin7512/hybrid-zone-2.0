@@ -1,8 +1,7 @@
-import { CONTACT, HOURS, RATING, PLANS, REVIEWS, FEATURED_REVIEW, waLink } from '../config.js';
+import { CONTACT, HOURS, RATING, REVIEWS, FEATURED_REVIEW, waLink } from '../config.js';
 
 const qs = (s, r = document) => r.querySelector(s);
 const qsa = (s, r = document) => [...r.querySelectorAll(s)];
-const inr = (n) => n.toLocaleString('en-IN');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export const fmtTime = (hm) => {
@@ -57,25 +56,6 @@ function renderHours() {
     .join('')}</tbody>`;
 }
 
-function renderPlans() {
-  const wrap = qs('[data-plans]');
-  if (!wrap) return;
-  wrap.innerHTML = PLANS.map((p) => {
-    const per = p.months > 1 ? `₹${inr(Math.round(p.price / p.months))} a month` : 'For one month';
-    const msg = `Hi Hybrid Zone 2.0! I'm interested in the ${p.name} membership. Could you share the current price?`;
-    return `<a class="plan${p.featured ? ' plan--featured' : ''}" href="${waLink(msg)}" target="_blank" rel="noopener">
-        <h3>${esc(p.name)}</h3>
-        ${p.placeholder ? '<span class="plan__tag">Sample price</span>' : ''}
-        <p class="plan__price">₹${inr(p.price)}</p>
-        <p class="plan__per">${per}</p>
-        <ul>${p.perks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-        <span class="plan__go">Ask about this plan</span>
-      </a>`;
-  }).join('');
-  const annual = PLANS.find((p) => p.months === 12);
-  qsa('[data-annual]').forEach((el) => (el.textContent = `₹${inr(annual.price)}`));
-}
-
 function renderReviews() {
   const bars = qs('[data-breakdown]');
   if (bars) {
@@ -113,7 +93,6 @@ function renderMap() {
 export function render() {
   renderContact();
   renderHours();
-  renderPlans();
   renderReviews();
   renderMap();
 }

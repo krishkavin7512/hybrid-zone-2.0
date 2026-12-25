@@ -1,55 +1,17 @@
-import { HOURS, waLink } from '../config.js';
-import { fmtTime } from './render.js';
+import { waLink } from '../config.js';
 
 const qs = (s, r = document) => r.querySelector(s);
 const qsa = (s, r = document) => [...r.querySelectorAll(s)];
 
-// ───────── Live open/closed status (Asia/Kolkata) ─────────
-const toMin = (hm) => {
-  const [h, m] = hm.split(':').map(Number);
-  return h * 60 + m;
-};
-const DAY_IDX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-
-function chennaiNow() {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Kolkata',
-    weekday: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date());
-  const get = (t) => parts.find((p) => p.type === t)?.value;
-  return { day: DAY_IDX[get('weekday')], mins: Number(get('hour')) * 60 + Number(get('minute')) };
-}
-
-function getStatus() {
-  const { day, mins } = chennaiNow();
-  const today = HOURS.find((h) => h.day === day);
-  const open = toMin(today.open);
-  const close = toMin(today.close);
-  if (mins >= open && mins < close) {
-    const left = close - mins;
-    if (left <= 60) return { state: 'soon', text: `Open, closes in ${left} min`, day };
-    return { state: 'open', text: `Open now until ${fmtTime(today.close)}`, day };
-  }
-  if (mins < open) return { state: 'closed', text: `Closed. Opens today at ${fmtTime(today.open)}`, day };
-  const next = HOURS.find((h) => h.day === (day + 1) % 7);
-  return { state: 'closed', text: `Closed. Opens ${next.label} at ${fmtTime(next.open)}`, day };
-}
-
-export function initStatus() {
+// ───────── Marks today's row in the hours table (Chennai time) ─────────
+export function initHours() {
   const update = () => {
-    const s = getStatus();
-    qsa('[data-status]').forEach((el) => {
-      el.classList.toggle('is-open', s.state === 'open');
-      el.classList.toggle('is-soon', s.state === 'soon');
-      qs('.status__text', el).textContent = s.text;
-    });
-    qsa('[data-hours] tr').forEach((tr) => tr.classList.toggle('is-today', tr.dataset.days.split(',').includes(String(s.day))));
+    const name = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date());
+    const day = String(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(name));
+    qsa('[data-hours] tr').forEach((tr) => tr.classList.toggle('is-today', tr.dataset.days.split(',').includes(day)));
   };
   update();
-  setInterval(update, 30000);
+  setInterval(update, 60000);
 }
 
 // ───────── Smooth anchor scrolling ─────────

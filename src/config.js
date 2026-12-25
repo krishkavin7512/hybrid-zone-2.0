@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 //  HYBRID ZONE 2.0 — site settings
-//  Phone, hours, prices and reviews all live here.
+//  Phone, hours and reviews all live here.
 // ─────────────────────────────────────────────────────────────
 
 export const CONTACT = {
@@ -33,22 +33,6 @@ export const HOURS = [
 
 // Google, 25 Dec 2026
 export const RATING = { score: 4.9, count: 77, breakdown: { 5: 75, 4: 1, 3: 0, 2: 0, 1: 1 } };
-
-// Annual is the gym's published price (Instagram, 17 Dec 2026).
-// PLACEHOLDER: monthly, quarterly and half-yearly prices are made up. Replace before launch,
-// then delete "placeholder: true" so the "Sample price" label goes away.
-export const PLANS = [
-  { name: 'Monthly', placeholder: true, months: 1, price: 1500, perks: ['Full gym access', 'Rooftop turf', 'Lockers'] },
-  { name: 'Quarterly', placeholder: true, months: 3, price: 4000, perks: ['Full gym access', 'Rooftop turf', 'Lockers'] },
-  { name: 'Half-Yearly', placeholder: true, months: 6, price: 7000, perks: ['Full gym access', 'Rooftop turf', 'Lockers'] },
-  {
-    name: 'Annual',
-    months: 12,
-    price: 10999,
-    featured: true,
-    perks: ['Strength training', 'HYROX training', 'CrossFit', 'Sports and rehab training', 'Group workouts'],
-  },
-];
 
 // Real Google reviews, word for word. "…" marks a skipped sentence.
 export const FEATURED_REVIEW = { by: 'Google review', text: 'Brand new equipment, super clean, and such a peaceful vibe to work out in.' };

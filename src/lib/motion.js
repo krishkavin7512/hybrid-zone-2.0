@@ -7,22 +7,14 @@ const qsa = (s, r = document) => [...r.querySelectorAll(s)];
 const EASE = 'expo.out';
 const once = (trigger, start = 'top 85%') => ({ trigger, start, once: true });
 
-// Lift doors slide open on the strength floor
+// Lift doors slide open on the steel bars
 export function heroIntro() {
   gsap.set('.doors', { display: 'flex' });
   return gsap
     .timeline({ paused: true, onComplete: () => qs('.doors')?.remove() })
     .to('.doors i:first-child', { xPercent: -101, duration: 0.9, ease: 'expo.inOut' }, 0)
     .to('.doors i:last-child', { xPercent: 101, duration: 0.9, ease: 'expo.inOut' }, 0)
-    .fromTo('.hero__media img', { scale: 1.25 }, { scale: 1, duration: 1.8, ease: EASE }, 0.2)
-    // no fade here: the doors already hide the headline, and fading it only makes it arrive later
-    .from('.hero__title span', { yPercent: 45, duration: 1, ease: EASE, stagger: 0.07 }, 0.35)
     .from('[data-hero-fade]', { y: 24, opacity: 0, duration: 0.8, ease: EASE }, 0.55);
-}
-
-function heroScroll() {
-  const st = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
-  gsap.to('.hero__media', { yPercent: 18, ease: 'none', scrollTrigger: st });
 }
 
 function headings() {
@@ -125,7 +117,7 @@ const pause = () => (window.scheduler?.yield ? window.scheduler.yield() : new Pr
 
 // Set up in small steps, so a slow phone can still answer taps in between
 export async function initMotion(lenis) {
-  for (const step of [heroScroll, marquee, counters, () => floors(lenis), headings, fades, scenes]) {
+  for (const step of [marquee, counters, () => floors(lenis), headings, fades, scenes]) {
     step();
     await pause();
   }

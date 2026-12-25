@@ -8,7 +8,6 @@ npm run dev     # local preview
 npm run build   # production build in dist/
 ```
 
-Phone, hours, prices and reviews are in `src/config.js`. Page text is in `index.html`.
+Phone, hours and reviews are in `src/config.js`. Page text is in `index.html`.
 
-Before launch: the monthly, quarterly and half-yearly prices are samples. Put the real ones in
-`src/config.js` and delete `placeholder: true` to remove the "Sample price" label.
+The steel bars on the front page are drawn with three.js in `src/lib/bars.js`. A plain CSS version shows until they load, or if 3D is not available.
