@@ -10,4 +10,4 @@ npm run build   # production build in dist/
 
 Phone, hours and reviews are in `src/config.js`. Page text is in `index.html`.
 
-The steel bars on the front page are drawn with three.js in `src/lib/bars.js`. A plain CSS version shows until they load, or if 3D is not available.
+The logo wall on the front page is in `src/lib/wall.js`. Its photos are `public/images/wall-*`.

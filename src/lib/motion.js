@@ -7,7 +7,7 @@ const qsa = (s, r = document) => [...r.querySelectorAll(s)];
 const EASE = 'expo.out';
 const once = (trigger, start = 'top 85%') => ({ trigger, start, once: true });
 
-// Lift doors slide open on the steel bars
+// Lift doors slide open on the logo wall
 export function heroIntro() {
   gsap.set('.doors', { display: 'flex' });
   return gsap

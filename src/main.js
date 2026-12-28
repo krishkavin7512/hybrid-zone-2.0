@@ -9,6 +9,7 @@ import Lenis from 'lenis';
 
 import { render } from './lib/render.js';
 import { heroIntro, initMotion } from './lib/motion.js';
+import { createWall } from './lib/wall.js';
 import { initBuilder, initDock, initHeader, initHours, initMenu, initPanels } from './lib/ui.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -44,23 +45,19 @@ const fonts = Promise.all([
   document.fonts.load('900 1em "Big Shoulders"'),
   document.fonts.load('400 1em "Inter Tight"'),
 ]).catch(() => {});
-// The 3D steel bars load on their own. Until they are ready, or if they can't run, a plain steel version shows.
-const bars = navigator.connection?.saveData
-  ? Promise.resolve(null)
-  : import('./lib/bars.js').then((m) => m.createBars(document.querySelector('[data-bars]'), { still: reduced })).catch(() => null);
-let opened = false;
+const wall = createWall(document.querySelector('[data-wall]'), { still: reduced || Boolean(navigator.connection?.saveData) });
+// the name is measured to fit, so it needs its real font
+fonts.then(wall.build);
 // never hold the page hostage to a slow network
 const timeout = new Promise((r) => setTimeout(r, 1500));
 
-Promise.race([Promise.all([fonts, bars]), timeout]).then(async () => {
+Promise.race([fonts, timeout]).then(async () => {
   // keep the timeline inside this callback: GSAP timelines are thenable, so never return one from a promise
   const intro = reduced ? null : heroIntro();
   // if an animation ever fails, the doors must still open
   if (!reduced) await initMotion(lenis).catch(console.error);
   document.body.classList.remove('is-loading');
   ScrollTrigger.refresh();
-  // ready in time: the bars roll into place as the doors open. Late: they fade in quietly.
-  bars.then((b) => b?.play(!opened));
   intro?.play();
-  setTimeout(() => (opened = true), 300);
+  wall.play();
 });

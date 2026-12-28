@@ -394,166 +394,132 @@ cite {
   text-transform: uppercase;
 }
 
-/* Hero: steel bars. The 3D version is drawn on a canvas over this plain one. */
+/* Hero: a wall of logo tiles that turn over to show the gym. The tiles are made in lib/wall.js. */
 
 .hero {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  height: 100svh;
-  min-height: 20rem;
-  overflow: hidden;
-}
-
-.hero__bars {
-  position: absolute;
-  inset: 4.75rem 0 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 7px;
+  height: 100svh;
+  min-height: 20rem;
+  padding-top: 4.75rem;
   overflow: hidden;
-  container-type: size;
 }
 
-.hero__bars canvas {
+/* the wall already carries the name in big letters */
+.header:not(.is-solid) .logo span {
+  opacity: 0;
+}
+
+.header .logo span {
+  transition: opacity 0.3s;
+}
+
+.wall {
+  position: relative;
+  display: grid;
+  flex: 1;
+  align-content: center;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.wall__tiles {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 0.5s;
+  perspective: 1600px;
 }
 
-.hero__bars canvas.is-on {
-  opacity: 1;
+.tile {
+  position: absolute;
+  width: var(--tile);
+  height: var(--tile);
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.4, 0.05, 0.25, 1);
 }
 
-.hero::after {
+.tile.is-turned {
+  transform: rotateY(180deg);
+}
+
+.tile--x.is-turned {
+  transform: rotateX(180deg);
+}
+
+.tile > * {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.tile__front {
+  display: grid;
+  place-items: center;
+  background: var(--volt);
+}
+
+.tile--dark .tile__front {
+  background: #0d0c0b;
+}
+
+.tile__front img {
+  width: 70%;
+  height: auto;
+}
+
+.tile__back {
+  background-color: #0d0c0b;
+  transform: rotateY(180deg);
+}
+
+.tile--x .tile__back {
+  transform: rotateX(180deg);
+}
+
+.tile__front::after,
+.tile__back::after {
   content: '';
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background: radial-gradient(42% 30% at 0 100%, rgb(10 10 10 / 0.95), rgb(10 10 10 / 0));
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.4), inset 0 0 26px rgb(0 0 0 / 0.13);
 }
 
-.steel {
-  --size: min(35cqh, 25.6cqw);
-  --shine: #060606, #4a4a4b 9%, #e4e5e7 24%, #fff 30%, #b4b5b7 40%, #7d7e80 62%, #39393a 78%, #c4c5c7 85%, #0b0b0b 94%;
-  flex: none;
-  display: grid;
-  place-items: center;
-  height: var(--size);
-  font: 900 min(14.6cqw, 36cqh) / 1 var(--display);
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--volt);
-  background: linear-gradient(var(--shine));
-}
-
-.steel--name {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.19em;
-}
-
-.steel--grip {
-  font-size: min(7.6cqw, 20cqh);
-  background:
-    linear-gradient(rgb(6 6 6 / 0.95), rgb(6 6 6 / 0.25) 30%, rgb(6 6 6 / 0.45) 60%, rgb(6 6 6 / 0.95)),
-    repeating-linear-gradient(45deg, rgb(0 0 0 / 0.55) 0 3px, transparent 3px 9px),
-    repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.55) 0 3px, #8d8e90 3px 9px);
-}
-
-.steel i {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  padding: 0 0.6em;
-  font-style: normal;
-  background: linear-gradient(var(--shine));
-}
-
-.steel--last {
-  display: none;
-}
-
-.hero__row {
+.wall__name {
   position: relative;
   z-index: 1;
   display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.19em;
+  font: 900 13.6vw/0.8 var(--display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: #0d0c0b;
+}
+
+/* its size is measured, so it must change at once */
+.wall__name,
+.wall__name span {
+  transition: none;
+}
+
+.hero__row {
+  display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 1rem 2rem;
-  width: 100%;
-  padding: 0 var(--gutter) clamp(1.1rem, 2vw, 1.75rem);
+  padding: 1.05rem var(--gutter);
   font-size: 1.125rem;
   font-weight: 600;
-  pointer-events: none;
-}
-
-/* the bar behind already says Manapakkam in big letters */
-@media (min-aspect-ratio: 9/10) {
-  .hero__row p span {
-    display: none;
-  }
 }
 
 .hero__row .btn {
   font-size: 1.0625rem;
-  pointer-events: auto;
-}
-
-@media (hover: hover) {
-  .hero__bars canvas {
-    cursor: grab;
-  }
-
-  .hero__bars canvas:active {
-    cursor: grabbing;
-  }
-}
-
-@media (max-aspect-ratio: 9/10) {
-  .hero__bars {
-    gap: 5px;
-  }
-
-  .steel {
-    --size: 19.2cqh;
-    font-size: min(27cqw, 19cqh);
-  }
-
-  .steel--name {
-    display: grid;
-    gap: 5px;
-    height: auto;
-    background: none;
-  }
-
-  .steel--name > span:not(.sr-only) {
-    display: grid;
-    place-items: center;
-    width: 100cqw;
-    height: var(--size);
-    background: linear-gradient(var(--shine));
-  }
-
-  .steel--name > span:first-child {
-    font-size: min(34cqw, 19cqh);
-  }
-
-  .steel--grip {
-    font-size: 7.6cqw;
-  }
-
-  .steel--grip:first-child i {
-    display: none;
-  }
-
-  .steel--last {
-    display: grid;
-  }
 }
 
 /* Stats */
@@ -1501,12 +1467,8 @@ cite {
     height: 4.25rem;
   }
 
-  .hero__bars {
-    top: 0;
-  }
-
-  .hero::after {
-    background: linear-gradient(rgb(10 10 10 / 0.88), rgb(10 10 10 / 0) 8.5rem, rgb(10 10 10 / 0) 72%, rgb(10 10 10 / 0.92));
+  .hero {
+    padding-top: 4.25rem;
   }
 
   .head,
@@ -1843,9 +1805,14 @@ cite {
     font-size: 2.6rem;
   }
 
+  .hero {
+    padding-top: 3.5rem;
+  }
+
   .hero__row {
     flex-direction: row;
     align-items: center;
+    padding-block: 0.6rem;
   }
 
   .floor,
