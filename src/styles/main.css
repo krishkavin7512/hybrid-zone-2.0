@@ -179,12 +179,6 @@ cite {
   transform: scale(0.97);
 }
 
-.btn--sm {
-  min-height: 44px;
-  padding: 0 1.15em;
-  font-size: 0.9375rem;
-}
-
 .btn--ghost {
   color: var(--bone);
   background: rgb(255 255 255 / 0.12);
@@ -314,21 +308,6 @@ cite {
 
 .nav a:hover {
   background-size: 100% 2px;
-}
-
-.header__end {
-  display: flex;
-  align-items: center;
-  gap: 1.4rem;
-}
-
-.header__tel {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 550;
-  font-size: 0.975rem;
-  white-space: nowrap;
 }
 
 .menu-btn {
@@ -1426,10 +1405,6 @@ cite {
 /* Smaller screens */
 
 @media (max-width: 1240px) {
-  .header__tel {
-    display: none;
-  }
-
   .visit {
     grid-template-columns: 1.4fr 1fr;
   }
@@ -1655,10 +1630,6 @@ cite {
 @media (max-width: 700px) {
   .hero__location {
     font-size: 1rem;
-  }
-
-  .header .btn--sm {
-    display: none;
   }
 
   .kids {
