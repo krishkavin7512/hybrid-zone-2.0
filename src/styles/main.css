@@ -241,10 +241,6 @@ cite {
   pointer-events: none;
 }
 
-.js .is-loading .doors {
-  display: flex;
-}
-
 .doors i {
   flex: 1;
   /* without this the screen freezes for a moment while the doors slide */
