@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { SITE_URL } from './src/config.js';
+import { CONTACT, SITE_URL } from './src/config.js';
 
 const origin = SITE_URL.replace(/\/+$/, '');
 
@@ -29,6 +29,18 @@ const canonicalPlugin = {
   },
 };
 
+// Fills {{phoneDisplay}} and the like in the HTML from CONTACT in src/config.js, so they show without JavaScript
+const contactPlugin = {
+  name: 'contact-details',
+  transformIndexHtml: (html) =>
+    html.replace(/\{\{(\w+)\}\}/g, (_, key) => {
+      if (typeof CONTACT[key] !== 'string') throw new Error(`No "${key}" in CONTACT (src/config.js)`);
+      return CONTACT[key];
+    }),
+};
+
 export default defineConfig({
-  plugins: [canonicalPlugin],
+  plugins: [canonicalPlugin, contactPlugin],
+  // every public page is listed here
+  build: { rollupOptions: { input: ['index.html', 'privacy.html'] } },
 });
