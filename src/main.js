@@ -46,18 +46,17 @@ const fonts = Promise.all([
   document.fonts.load('400 1em "Inter Tight"'),
 ]).catch(() => {});
 const wall = createWall(document.querySelector('[data-wall]'), { still: reduced || Boolean(navigator.connection?.saveData) });
+// Never cover content the visitor has already seen on a slow connection.
+if (!reduced && !performance.getEntriesByName('first-contentful-paint').length) {
+  heroIntro();
+}
 // the name is measured to fit, so it needs its real font
 fonts.then(wall.build);
 // never hold the page hostage to a slow network
 const timeout = new Promise((r) => setTimeout(r, 1500));
 
 Promise.race([fonts, timeout]).then(async () => {
-  // keep the timeline inside this callback: GSAP timelines are thenable, so never return one from a promise
-  const intro = reduced ? null : heroIntro();
-  // if an animation ever fails, the doors must still open
   if (!reduced) await initMotion(lenis).catch(console.error);
-  document.body.classList.remove('is-loading');
   ScrollTrigger.refresh();
-  intro?.play();
   wall.play();
 });
