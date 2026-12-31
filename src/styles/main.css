@@ -507,19 +507,12 @@ cite {
   transition: none;
 }
 
-.hero__row {
-  display: flex;
+.hero__location {
   flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
   padding: 1.05rem var(--gutter);
   font-size: 1.125rem;
   font-weight: 600;
-}
-
-.hero__row .btn {
-  font-size: 1.0625rem;
+  text-align: center;
 }
 
 /* Stats */
@@ -1664,10 +1657,8 @@ cite {
 }
 
 @media (max-width: 700px) {
-  .hero__row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.7rem;
+  .hero__location {
+    font-size: 1rem;
   }
 
   .header .btn--sm {
@@ -1809,9 +1800,7 @@ cite {
     padding-top: 3.5rem;
   }
 
-  .hero__row {
-    flex-direction: row;
-    align-items: center;
+  .hero__location {
     padding-block: 0.6rem;
   }
 
