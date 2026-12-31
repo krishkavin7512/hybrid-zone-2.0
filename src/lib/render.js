@@ -61,9 +61,11 @@ function renderReviews() {
   if (bars) {
     bars.innerHTML = [5, 4, 3, 2, 1]
       .map(
-        (s) => `<div class="bar"><span>${s}</span><span class="bar__track"><i style="--r:${RATING.breakdown[s] / RATING.count}"></i></span><span>${RATING.breakdown[s]}</span></div>`
+        (s) => `<div class="bar"><span>${s}</span><span class="bar__track"><i data-share="${RATING.breakdown[s] / RATING.count}"></i></span><span>${RATING.breakdown[s]}</span></div>`
       )
       .join('');
+    // set from here because the security policy blocks style attributes written into HTML
+    qsa('[data-share]', bars).forEach((i) => i.style.setProperty('--r', i.dataset.share));
   }
   const ft = qs('[data-featured-text]');
   if (ft) ft.textContent = `“${FEATURED_REVIEW.text}”`;

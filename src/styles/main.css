@@ -154,6 +154,10 @@ cite {
   flex: none;
 }
 
+.sprite {
+  position: absolute;
+}
+
 .star {
   color: var(--volt);
   width: 0.72em;
@@ -724,6 +728,10 @@ cite {
   transform: translateX(-50%);
   filter: grayscale(1) brightness(0.62);
   transition: filter 0.6s;
+}
+
+.panel .panel__low {
+  object-position: 50% 88%;
 }
 
 .panel.is-active img {
