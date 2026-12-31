@@ -6,6 +6,9 @@
 // Shared public site origin (no trailing slash). Reused by canonical URLs, sitemap, metadata and structured data.
 export const SITE_URL = 'https://hybridzone2.vercel.app';
 
+// Click counting. Off until the owner agrees: read docs/click-counting.md before changing this.
+export const ANALYTICS = { enabled: false, websiteId: '' };
+
 export const CONTACT = {
   phoneDisplay: '+91 88703 80109',
   phoneHref: 'tel:+918870380109',

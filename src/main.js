@@ -9,6 +9,7 @@ import Lenis from 'lenis';
 
 import { render } from './lib/render.js';
 import { heroIntro, initMotion } from './lib/motion.js';
+import { initAnalytics } from './lib/analytics.js';
 import { createWall } from './lib/wall.js';
 import { initBuilder, initDock, initHeader, initHours, initMenu, initPanels } from './lib/ui.js';
 
@@ -26,6 +27,7 @@ initHours();
 initPanels();
 initBuilder();
 initDock();
+initAnalytics();
 
 // Phones and tablets already scroll smoothly, so smooth scrolling only runs with a mouse or trackpad
 const touch = window.matchMedia('(pointer: coarse)').matches;
