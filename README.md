@@ -8,6 +8,6 @@ npm run dev     # local preview
 npm run build   # production build in dist/
 ```
 
-Phone, hours and reviews are in `src/config.js`. Page text is in `index.html`, and the privacy page is `privacy.html`.
+Phone, hours and reviews are in `src/config.js`. Page text is in `index.html`.
 
 The logo wall on the front page is in `src/lib/wall.js`. Its photos are `public/images/wall-*`.
