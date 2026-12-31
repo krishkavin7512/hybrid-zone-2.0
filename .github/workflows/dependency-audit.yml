@@ -1,0 +1,32 @@
+name: Dependency audit
+
+on:
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+      - .github/workflows/dependency-audit.yml
+  schedule:
+    - cron: '30 3 * * 1' # Mondays, 9 AM in Chennai
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      # Fails if package.json and the lockfile disagree. Never changes either of them.
+      - run: npm ci --ignore-scripts
+      # Fails on high and critical advisories. Lower ones are only listed.
+      - run: npm audit --audit-level=high
