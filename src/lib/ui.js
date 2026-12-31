@@ -100,13 +100,14 @@ export function initBuilder() {
   update();
 }
 
-// ───────── Floating buttons: hidden whenever the section already shows its own WhatsApp button ─────────
+// Keep floating buttons clear of the Kids schedule and other contact controls.
 export function initDock() {
   const dock = qs('[data-dock]');
+  if (!dock) return;
   const seen = new Set();
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
     dock.classList.toggle('is-on', seen.size === 0);
   });
-  [qs('.hero'), qs('.kids__bar .btn'), qs('.visit__ctas'), qs('.join'), qs('.footer')].forEach((el) => io.observe(el));
+  qsa('.hero, .kids__bar, .visit__ctas, .join, .footer').forEach((el) => io.observe(el));
 }
