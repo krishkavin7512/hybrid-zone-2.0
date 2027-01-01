@@ -1,15 +1,21 @@
-import { CONTACT, HOURS, RATING, REVIEWS, FEATURED_REVIEW, waLink } from '../config.js';
+import {
+  CONTACT,
+  HOURS,
+  RATING,
+  REVIEWS,
+  FEATURED_REVIEW,
+  fmtTime,
+  fmtTimeShort,
+  formatHoursSummary,
+  groupHours,
+  waLink,
+} from '../config.js';
+
+export { fmtTime };
 
 const qs = (s, r = document) => r.querySelector(s);
 const qsa = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-
-export const fmtTime = (hm) => {
-  const [h, m] = hm.split(':').map(Number);
-  const ap = h >= 12 ? 'PM' : 'AM';
-  const hh = h % 12 || 12;
-  return m ? `${hh}:${String(m).padStart(2, '0')} ${ap}` : `${hh} ${ap}`;
-};
 
 function renderContact() {
   qsa('[data-wa]').forEach((a) => (a.href = waLink(a.dataset.waMsg || undefined)));
@@ -24,6 +30,7 @@ function renderContact() {
   qsa('[data-address]').forEach((el) => (el.innerHTML = CONTACT.addressLines.map(esc).join('<br>')));
   qsa('[data-instagram]').forEach((a) => (a.href = CONTACT.instagramUrl));
   qsa('[data-landmark]').forEach((el) => (el.textContent = CONTACT.landmark));
+  qsa('[data-hero-location]').forEach((el) => (el.textContent = CONTACT.heroLocation));
   qsa('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
 
   const btn = qs('[data-copy-address]');
@@ -40,23 +47,26 @@ function renderContact() {
 
 function renderHours() {
   const table = qs('[data-hours]');
-  if (!table) return;
-  // group neighbouring days that share the same hours
-  const groups = [];
-  HOURS.forEach((h) => {
-    const last = groups.at(-1);
-    if (last && last.open === h.open && last.close === h.close) last.days.push(h);
-    else groups.push({ open: h.open, close: h.close, days: [h] });
-  });
-  table.innerHTML = `<tbody>${groups
-    .map(({ days, open, close }) => {
-      const label = days.length > 1 ? `${days[0].label.slice(0, 3)} to ${days.at(-1).label.slice(0, 3)}` : days[0].label;
-      return `<tr data-days="${days.map((d) => d.day)}"><th scope="row">${label}</th><td>${fmtTime(open)} to ${fmtTime(close)}</td></tr>`;
-    })
-    .join('')}</tbody>`;
+  if (table) {
+    table.innerHTML = `<tbody>${groupHours(HOURS)
+      .map(({ days, open, close }) => {
+        const label = days.length > 1 ? `${days[0].label.slice(0, 3)} to ${days.at(-1).label.slice(0, 3)}` : days[0].label;
+        return `<tr data-days="${days.map((d) => d.day)}"><th scope="row">${label}</th><td>${fmtTime(open)} to ${fmtTime(close)}</td></tr>`;
+      })
+      .join('')}</tbody>`;
+  }
+  const mon = HOURS.find((h) => h.day === 1);
+  if (mon) qsa('[data-opening-time]').forEach((el) => (el.textContent = fmtTimeShort(mon.open)));
+  qsa('[data-faq-hours]').forEach((el) => (el.textContent = formatHoursSummary(HOURS)));
 }
 
 function renderReviews() {
+  qsa('[data-rating-score]').forEach((el) => {
+    el.dataset.count = String(RATING.score);
+    el.textContent = RATING.score.toFixed(Number(el.dataset.decimals || 1));
+  });
+  qsa('[data-rating-count]').forEach((el) => (el.textContent = String(RATING.count)));
+  qsa('[data-rating-five]').forEach((el) => (el.textContent = String(RATING.breakdown[5])));
   const bars = qs('[data-breakdown]');
   if (bars) {
     bars.innerHTML = [5, 4, 3, 2, 1]

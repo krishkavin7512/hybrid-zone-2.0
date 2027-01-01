@@ -4,14 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Hybrid Zone 2.0 | Gym in Manapakkam, Chennai</title>
-    <meta name="description" content="Hybrid Zone 2.0, Manapakkam: two indoor floors and a rooftop turf for strength, HYROX, CrossFit and cardio. Open from 5:30 AM. Rated 4.9 on Google." />
+    <meta name="description" content="Hybrid Zone 2.0 is a gym in Manapakkam, Chennai: two indoor floors and a rooftop turf for strength, HYROX, CrossFit and cardio. Open from 5:30 AM Mon–Sat." />
     <meta name="theme-color" content="#0a0a0a" />
-    <meta property="og:title" content="Hybrid Zone 2.0 | Gym in Manapakkam, Chennai" />
-    <meta property="og:description" content="Two indoor floors and a rooftop turf. Strength, HYROX, CrossFit and cardio." />
-    <meta property="og:image" content="https://hybridzone2.vercel.app/og.jpg" />
-    <meta property="og:url" content="https://hybridzone2.vercel.app/" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:site_name" content="Hybrid Zone 2.0" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content="Hybrid Zone 2.0 | Gym in Manapakkam, Chennai" />
+    <meta property="og:description" content="Two indoor floors and a rooftop turf in Manapakkam, Chennai for strength, HYROX, CrossFit and cardio." />
+    <meta property="og:url" content="https://hybridzone2.vercel.app/" />
+    <meta property="og:image" content="https://hybridzone2.vercel.app/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hybrid Zone 2.0 wordmark over an orange and black grid of gym logos" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Hybrid Zone 2.0 | Gym in Manapakkam, Chennai" />
+    <meta name="twitter:description" content="Two indoor floors and a rooftop turf in Manapakkam, Chennai for strength, HYROX, CrossFit and cardio." />
+    <meta name="twitter:image" content="https://hybridzone2.vercel.app/og.jpg" />
+    <meta name="twitter:image:alt" content="Hybrid Zone 2.0 wordmark over an orange and black grid of gym logos" />
     <link rel="preload" href="/src/fonts/big-shoulders-900.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/src/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
@@ -42,27 +52,27 @@
       <a class="btn" data-wa target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa" /></svg>Join on WhatsApp</a>
     </nav>
 
-    <main id="top">
+    <main id="top" tabindex="-1">
       <section class="hero">
         <div class="wall" data-wall>
           <div class="wall__tiles" aria-hidden="true"></div>
           <h1 class="wall__name"><span>Hybrid</span> <span>Zone 2.0</span><span class="sr-only">, gym in Manapakkam, Chennai</span></h1>
         </div>
-        <p class="hero__location" data-hero-fade>Opposite to Sriram Garden, Manapakkam</p>
+        <p class="hero__location" data-hero-fade data-hero-location>Opposite to Sriram Garden, Manapakkam</p>
       </section>
 
       <section class="stats" aria-label="At a glance">
         <dl>
-          <div><dt>on Google, from 77 reviews</dt><dd><span data-count="4.9" data-decimals="1">4.9</span><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star" /></svg></dd></div>
+          <div><dt>on Google, from <span data-rating-count>77</span> reviews</dt><dd><span data-rating-score data-count="4.9" data-decimals="1">4.9</span><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star" /></svg></dd></div>
           <div><dt>square feet to train in</dt><dd><span data-count="7500">7,500</span></dd></div>
           <div><dt>levels, with a rooftop turf</dt><dd><span data-count="3">3</span></dd></div>
-          <div><dt>AM opening, Monday to Saturday</dt><dd>5:30</dd></div>
+          <div><dt>AM opening, Monday to Saturday</dt><dd data-opening-time>5:30</dd></div>
         </dl>
       </section>
 
       <div class="marquee" aria-hidden="true"><div class="marquee__track" data-marquee><div><span>HYROX</span><i></i><span>Strength</span><i></i><span>CrossFit</span><i></i><span>Calisthenics</span><i></i><span>Cardio</span><i></i><span>Boxing</span><i></i><span>Bootcamp</span><i></i><span>Rooftop turf</span><i></i></div><div><span>HYROX</span><i></i><span>Strength</span><i></i><span>CrossFit</span><i></i><span>Calisthenics</span><i></i><span>Cardio</span><i></i><span>Boxing</span><i></i><span>Bootcamp</span><i></i><span>Rooftop turf</span><i></i></div><div><span>HYROX</span><i></i><span>Strength</span><i></i><span>CrossFit</span><i></i><span>Calisthenics</span><i></i><span>Cardio</span><i></i><span>Boxing</span><i></i><span>Bootcamp</span><i></i><span>Rooftop turf</span><i></i></div></div></div>
 
-      <section class="floors" id="floors" data-floors>
+      <section class="floors" id="floors" tabindex="-1" data-floors>
         <h2 class="sr-only">The floors</h2>
         <div class="floors__stage">
           <article class="floor" data-floor>
@@ -116,66 +126,66 @@
         </div>
       </section>
 
-      <section class="section programs" id="programs">
-        <div class="wrap">
+      <section class="section programs" id="programs" tabindex="-1">
+        <div class="wrap programs__stage">
           <div class="head">
-            <h2 class="title" data-split>Seven ways<br /><span class="o">to train</span></h2>
-            <p data-fade>Pick one or mix them. One membership covers strength, HYROX, CrossFit, rehab and group workouts.</p>
+            <h2 class="title">Seven ways <span class="o">to train</span></h2>
+            <p>Pick one or mix them. One membership covers strength, HYROX, CrossFit, rehab and group workouts.</p>
           </div>
           <ul class="panels" data-panels>
-            <li class="panel is-active">
+            <li class="panel">
               <picture><source type="image/avif" srcset="/images/l2-hyrox-540.avif 540w, /images/l2-hyrox-860.avif 860w, /images/l2-hyrox-1069.avif 1069w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/l2-hyrox-860.webp" srcset="/images/l2-hyrox-540.webp 540w, /images/l2-hyrox-860.webp 860w, /images/l2-hyrox-1069.webp 1069w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1529" alt="" loading="lazy" decoding="async" style="object-position: 50% 88%" /></picture>
-              <h3><button class="panel__btn" type="button" aria-expanded="true" aria-controls="p0"><span>HYROX</span></button></h3>
+              <button class="panel__btn" type="button" aria-controls="p0"><span>HYROX</span></button>
               <div class="panel__body" id="p0">
-                <p class="panel__name" aria-hidden="true">HYROX</p>
+                <h3 class="panel__name">HYROX</h3>
                 <p>Running and functional stations on the indoor track, for race day or just to get fitter.</p>
               </div>
             </li>
             <li class="panel">
               <picture><source type="image/avif" srcset="/images/p-strength-540.avif 540w, /images/p-strength-860.avif 860w, /images/p-strength-1069.avif 1069w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/p-strength-860.webp" srcset="/images/p-strength-540.webp 540w, /images/p-strength-860.webp 860w, /images/p-strength-1069.webp 1069w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1529" alt="" loading="lazy" decoding="async" /></picture>
-              <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p1"><span>Strength</span></button></h3>
+              <button class="panel__btn" type="button" aria-controls="p1"><span>Strength</span></button>
               <div class="panel__body" id="p1">
-                <p class="panel__name" aria-hidden="true">Strength</p>
+                <h3 class="panel__name">Strength</h3>
                 <p>Free weights, cables and plate-loaded machines, on a floor of their own.</p>
               </div>
             </li>
             <li class="panel">
               <picture><source type="image/avif" srcset="/images/p-crossfit-540.avif 540w, /images/p-crossfit-860.avif 860w, /images/p-crossfit-1200.avif 1200w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/p-crossfit-860.webp" srcset="/images/p-crossfit-540.webp 540w, /images/p-crossfit-860.webp 860w, /images/p-crossfit-1200.webp 1200w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1147" alt="" loading="lazy" decoding="async" /></picture>
-              <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p2"><span>CrossFit</span></button></h3>
+              <button class="panel__btn" type="button" aria-controls="p2"><span>CrossFit</span></button>
               <div class="panel__body" id="p2">
-                <p class="panel__name" aria-hidden="true">CrossFit</p>
+                <h3 class="panel__name">CrossFit</h3>
                 <p>Short, hard workouts on the covered rooftop, with a rower and an air bike.</p>
               </div>
             </li>
             <li class="panel">
               <picture><source type="image/avif" srcset="/images/roof-rings-540.avif 540w, /images/roof-rings-860.avif 860w, /images/roof-rings-1200.avif 1200w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/roof-rings-860.webp" srcset="/images/roof-rings-540.webp 540w, /images/roof-rings-860.webp 860w, /images/roof-rings-1200.webp 1200w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1147" alt="" loading="lazy" decoding="async" /></picture>
-              <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p3"><span>Calisthenics</span></button></h3>
+              <button class="panel__btn" type="button" aria-controls="p3"><span>Calisthenics</span></button>
               <div class="panel__body" id="p3">
-                <p class="panel__name" aria-hidden="true">Calisthenics</p>
+                <h3 class="panel__name">Calisthenics</h3>
                 <p>Rings and pull-up bars, out on the turf.</p>
               </div>
             </li>
             <li class="panel">
               <picture><source type="image/avif" srcset="/images/p-cardio-540.avif 540w, /images/p-cardio-860.avif 860w, /images/p-cardio-1069.avif 1069w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/p-cardio-860.webp" srcset="/images/p-cardio-540.webp 540w, /images/p-cardio-860.webp 860w, /images/p-cardio-1069.webp 1069w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1529" alt="" loading="lazy" decoding="async" /></picture>
-              <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p4"><span>Cardio</span></button></h3>
+              <button class="panel__btn" type="button" aria-controls="p4"><span>Cardio</span></button>
               <div class="panel__body" id="p4">
-                <p class="panel__name" aria-hidden="true">Cardio</p>
+                <h3 class="panel__name">Cardio</h3>
                 <p>Treadmills, a stair climber, ellipticals and bikes by the windows.</p>
               </div>
             </li>
             <li class="panel">
               <picture><source type="image/avif" srcset="/images/p-rehab-540.avif 540w, /images/p-rehab-860.avif 860w, /images/p-rehab-1069.avif 1069w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/p-rehab-860.webp" srcset="/images/p-rehab-540.webp 540w, /images/p-rehab-860.webp 860w, /images/p-rehab-1069.webp 1069w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1529" alt="" loading="lazy" decoding="async" /></picture>
-              <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p5"><span>Sports and rehab</span></button></h3>
+              <button class="panel__btn" type="button" aria-controls="p5"><span>Sports and rehab</span></button>
               <div class="panel__body" id="p5">
-                <p class="panel__name" aria-hidden="true">Sports and rehab</p>
+                <h3 class="panel__name">Sports and rehab</h3>
                 <p>For playing better, or for easing back in after an injury.</p>
               </div>
             </li>
             <li class="panel">
               <picture><source type="image/avif" srcset="/images/roof-turf-540.avif 540w, /images/roof-turf-860.avif 860w, /images/roof-turf-1200.avif 1200w" sizes="(max-width: 900px) 80vw, 46vw" /><img src="/images/roof-turf-860.webp" srcset="/images/roof-turf-540.webp 540w, /images/roof-turf-860.webp 860w, /images/roof-turf-1200.webp 1200w" sizes="(max-width: 900px) 80vw, 46vw" width="860" height="1147" alt="" loading="lazy" decoding="async" /></picture>
-              <h3><button class="panel__btn" type="button" aria-expanded="false" aria-controls="p6"><span>Boxing and bootcamp</span></button></h3>
+              <button class="panel__btn" type="button" aria-controls="p6"><span>Boxing and bootcamp</span></button>
               <div class="panel__body" id="p6">
-                <p class="panel__name" aria-hidden="true">Boxing and bootcamp</p>
+                <h3 class="panel__name">Boxing and bootcamp</h3>
                 <p>Group sessions that change through the week. Message us for the current timings.</p>
               </div>
             </li>
@@ -183,7 +193,7 @@
         </div>
       </section>
 
-      <section class="kids" id="kids">
+      <section class="kids" id="kids" tabindex="-1">
         <picture class="kids__media">
           <source media="(max-width: 700px) and (orientation: portrait)" type="image/avif" srcset="/images/roof-turf-540.avif 540w, /images/roof-turf-860.avif 860w, /images/roof-turf-1200.avif 1200w" sizes="80vw" />
           <source media="(max-width: 700px) and (orientation: portrait)" type="image/webp" srcset="/images/roof-turf-540.webp 540w, /images/roof-turf-860.webp 860w, /images/roof-turf-1200.webp 1200w" sizes="80vw" />
@@ -201,7 +211,7 @@
         </div>
       </section>
 
-      <section class="section rooms" id="facilities" aria-labelledby="facilities-title">
+      <section class="section rooms" id="facilities" tabindex="-1" aria-labelledby="facilities-title">
         <h2 class="sr-only" id="facilities-title">Facilities</h2>
         <div class="wrap rooms__grid" data-stagger>
           <article class="room room--posing">
@@ -225,9 +235,9 @@
       <section class="section reviews" id="reviews">
         <div class="wrap">
           <div class="reviews__top">
-            <p class="reviews__score"><span data-count="4.9" data-decimals="1">4.9</span><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star" /></svg></p>
+            <p class="reviews__score"><span data-rating-score data-count="4.9" data-decimals="1">4.9</span><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star" /></svg></p>
             <div class="reviews__side" data-fade>
-              <h2>75 of 77 Google reviews give us five stars.</h2>
+              <h2><span data-rating-five>75</span> of <span data-rating-count>77</span> Google reviews give us five stars.</h2>
               <div data-breakdown></div>
             </div>
           </div>
@@ -236,7 +246,7 @@
         </div>
       </section>
 
-      <section class="visit" id="visit">
+      <section class="visit" id="visit" tabindex="-1">
         <figure class="visit__photo"><picture><source type="image/avif" srcset="/images/orange-floor-960.avif 960w, /images/orange-floor-1600.avif 1600w, /images/orange-floor-2068.avif 2068w" sizes="100vw" /><img src="/images/orange-floor-1600.webp" srcset="/images/orange-floor-960.webp 960w, /images/orange-floor-1600.webp 1600w, /images/orange-floor-2068.webp 2068w" sizes="100vw" width="1600" height="957" alt="The full length of the orange strength floor at Hybrid Zone 2.0" loading="lazy" decoding="async" /></picture></figure>
         <div class="visit__info">
           <h2 class="title" data-split>Look for the<br /><span class="o">orange building</span></h2>
@@ -259,14 +269,14 @@
             <a class="btn btn--ghost" data-wa target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa" /></svg>WhatsApp us</a>
           </div>
         </div>
-        <div class="visit__map"><iframe data-map title="Map showing Hybrid Zone 2.0 in Manapakkam" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        <div class="visit__map"><iframe data-map title="Map showing Hybrid Zone 2.0 in Manapakkam" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       </section>
 
       <section class="section faq" id="faq">
         <div class="wrap faq__grid">
           <h2 class="title" data-split>Good<br /><span class="o">to know</span></h2>
           <div class="faq__list" data-fade>
-            <details><summary>What are your timings?</summary><p>Monday to Saturday, 5:30 AM to 10 PM. Sunday, 7:30 AM to 12:30 PM.</p></details>
+            <details><summary>What are your timings?</summary><p data-faq-hours>Monday to Saturday, 5:30 AM to 10 PM. Sunday, 7:30 AM to 12:30 PM.</p></details>
             <details><summary>What does the membership include?</summary><p>Strength, HYROX, CrossFit, sports and rehab training, and group workouts. Message us on WhatsApp for the current prices.</p></details>
             <details><summary>I've never been to a gym. Is that okay?</summary><p>Yes. People who train here range from complete beginners to experienced lifters.</p></details>
             <details><summary>Is it open to women?</summary><p>Yes, it's a unisex gym.</p></details>
@@ -326,7 +336,7 @@
     </footer>
 
     <div class="dock" data-dock>
-      <a class="btn" data-wa target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa" /></svg><span>Join on WhatsApp</span></a>
+      <a class="btn" data-wa aria-label="Join on WhatsApp" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa" /></svg><span>Join on WhatsApp</span></a>
       <a class="btn btn--dark" data-tel-link aria-label="Call the gym"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone" /></svg></a>
     </div>
 

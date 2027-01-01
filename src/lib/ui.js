@@ -14,15 +14,6 @@ export function initHours() {
   setInterval(update, 60000);
 }
 
-// ───────── Smooth anchor scrolling ─────────
-export function scrollToTarget(hash, lenis) {
-  const top = !hash || hash === '#top';
-  const target = top ? 0 : qs(hash);
-  if (!top && !target) return;
-  if (lenis) lenis.scrollTo(target, { duration: 1.6, offset: 0 });
-  else window.scrollTo({ top: top ? 0 : target.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
-}
-
 // ───────── Header: solid after the hero, hides on scroll down ─────────
 export function initHeader(lenis) {
   const header = qs('[data-header]');
@@ -35,6 +26,26 @@ export function initHeader(lenis) {
   if (lenis) lenis.on('scroll', ({ scroll }) => update(scroll));
   else window.addEventListener('scroll', () => update(window.scrollY), { passive: true });
   update(window.scrollY);
+}
+
+const linkedSection = () => qs('main:target, main > section:target');
+
+// Late font swaps can move the destination. Give up if the visitor has moved on.
+function alignAfterFonts() {
+  if (!location.hash || document.fonts.status !== 'loading') return;
+  const hash = location.hash;
+  const pending = new AbortController();
+  const cancel = () => pending.abort();
+  for (const event of ['wheel', 'touchmove', 'pointerdown', 'keydown', 'hashchange']) {
+    window.addEventListener(event, cancel, { passive: true, signal: pending.signal });
+  }
+  document.fonts.ready.then(() => {
+    requestAnimationFrame(() => {
+      if (pending.signal.aborted) return;
+      cancel();
+      if (location.hash === hash) linkedSection()?.scrollIntoView({ behavior: 'instant' });
+    });
+  });
 }
 
 // ───────── Mobile menu + anchor links ─────────
@@ -53,35 +64,26 @@ export function initMenu(lenis) {
     else lenis?.start();
   };
   btn.addEventListener('click', () => set(!open));
-  window.addEventListener('keydown', (e) => e.key === 'Escape' && open && set(false));
-
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('[data-scroll-to]');
-    if (!a) return;
-    e.preventDefault();
-    const hash = a.getAttribute('href');
-    if (open) {
-      set(false);
-      setTimeout(() => scrollToTarget(hash, lenis), 300);
-    } else {
-      scrollToTarget(hash, lenis);
-    }
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !open) return;
+    set(false);
+    btn.focus({ preventScroll: true });
   });
-}
 
-// ───────── Programs: one panel open at a time ─────────
-export function initPanels() {
-  const panels = qsa('[data-panels] .panel');
-  const open = (i) =>
-    panels.forEach((p, j) => {
-      p.classList.toggle('is-active', i === j);
-      qs('button', p).setAttribute('aria-expanded', String(i === j));
-    });
-  const hover = window.matchMedia('(hover: hover) and (min-width: 901px)');
-  panels.forEach((p, i) => {
-    qs('button', p).addEventListener('click', () => open(i));
-    qs('button', p).addEventListener('focus', () => hover.matches && open(i));
-    p.addEventListener('pointerenter', () => hover.matches && open(i));
+  // Stop any in-flight animation, then let the browser handle the link and history.
+  const prepareNavigation = () => {
+    if (open) set(false);
+    lenis?.reset();
+  };
+  window.addEventListener('popstate', prepareNavigation);
+  window.addEventListener('hashchange', () => {
+    linkedSection()?.focus({ preventScroll: true });
+    alignAfterFonts();
+  });
+  alignAfterFonts();
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (e.target.closest('a[data-scroll-to]')) prepareNavigation();
   });
 }
 
@@ -104,10 +106,21 @@ export function initBuilder() {
 export function initDock() {
   const dock = qs('[data-dock]');
   if (!dock) return;
+  // Large text on a narrow phone can fill the programme cards edge to edge.
+  const narrow = window.matchMedia('(width < 19rem)');
+  const panels = qs('.panels');
+  let overPrograms = false;
   const seen = new Set();
+  const update = () => dock.classList.toggle('is-on', !seen.size && !(narrow.matches && overPrograms));
   const io = new IntersectionObserver((es) => {
-    es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-    dock.classList.toggle('is-on', seen.size === 0);
+    for (const entry of es) {
+      if (entry.target === panels) overPrograms = entry.isIntersecting;
+      else if (entry.isIntersecting) seen.add(entry.target);
+      else seen.delete(entry.target);
+    }
+    update();
   });
+  narrow.addEventListener('change', update);
+  if (panels) io.observe(panels);
   qsa('.hero, .kids__bar, .visit__ctas, .join, .footer').forEach((el) => io.observe(el));
 }
