@@ -3,10 +3,6 @@ import { CONTACT } from '../src/config.js';
 import { expect, open, PAGES, scrollThrough, test, waitsFor } from './setup.js';
 
 const top = (locator) => locator.evaluate((e) => Math.round(e.getBoundingClientRect().top));
-// Accessibility problems that already have an issue. Delete a line together with the fix.
-const KNOWN = [
-  'link-name .dock', // the floating WhatsApp button has no name on wide screens (#15)
-];
 const atTop = (locator) => expect.poll(() => top(locator).then(Math.abs), { timeout: 8000 }).toBeLessThan(5);
 
 test('the page loads and scrolls to the end without errors or sideways scrolling', async ({ page }) => {
@@ -133,6 +129,49 @@ async function expectStaticPrograms(page) {
   }
 }
 
+for (const [width, height] of [[320, 568], [390, 844]]) {
+  test(`the last programme and menu fit at ${width}px with normal and enlarged text`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'phone layout');
+    await page.setViewportSize({ width, height });
+    // Change Chrome's default font size so rem-based media queries also respond.
+    const session = await page.context().newCDPSession(page);
+    for (const standard of [16, 24, 32]) {
+      await session.send('Page.setFontSizes', { fontSizes: { standard } });
+      await open(page);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('html')).toHaveCSS('font-size', `${standard}px`);
+      expect(await page.evaluate(() => window.innerWidth)).toBe(width);
+      await page.locator('[data-menu-toggle]').tap();
+      await page.locator('#menu a[href="#programs"]').tap();
+      const last = page.locator('.panel').last();
+      if (standard === 16) {
+        await last.locator('button').tap();
+        await expect(last).toHaveClass(/is-active/);
+      } else {
+        await expectStaticPrograms(page);
+        await last.locator('h3').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await expect(page.locator('.dock')).toBeHidden();
+      }
+      const title = last.locator('h3');
+      await expect(title).toHaveText('Boxing and bootcamp');
+      await expect(title).toBeInViewport({ ratio: 1 });
+      expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+}
+
+test('the floating WhatsApp link has a name and visible keyboard focus', async ({ page }) => {
+  await open(page, '/#programs');
+  const link = page.locator('.dock').getByRole('link', { name: 'Join on WhatsApp', exact: true });
+  await expect(link).toBeInViewport();
+  await page.keyboard.press('Tab');
+  await link.focus();
+  await expect(link).toBeFocused();
+  await expect(link).toHaveCSS('outline-style', 'solid');
+  await expect(link).not.toHaveCSS('outline-width', '0px');
+});
+
 test('the floating buttons stay off the front page and the contact section', async ({ page }) => {
   await open(page);
   const dock = page.locator('[data-dock]');
@@ -205,8 +244,7 @@ for (const url of PAGES) {
     const { violations } = await new AxeBuilder({ page }).exclude('[data-map]').analyze();
     const found = violations
       .filter((v) => ['serious', 'critical'].includes(v.impact))
-      .flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target} (${v.help})`))
-      .filter((line) => !KNOWN.some((known) => line.startsWith(known)));
+      .flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target} (${v.help})`));
     expect(found).toEqual([]);
   });
 }

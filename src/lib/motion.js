@@ -128,7 +128,8 @@ export function initPrograms(lenis) {
   const buttons = panels.map((panel) => qs('.panel__btn', panel));
   const count = panels.length;
 
-  const fits = '(min-height: 32rem) or ((min-width: 35rem) and (min-height: 20rem))';
+  // Allow room for the longest title and description at the visitor's text size.
+  const fits = '((min-width: 19rem) and (min-height: 32rem)) or ((min-width: 35rem) and (min-height: 20rem))';
   gsap.matchMedia().add(`(prefers-reduced-motion: no-preference) and (${fits})`, () => {
     let current = -1;
     const update = ({ progress }) => {
