@@ -17,6 +17,7 @@ export function createWall(wall, { still }) {
   let picture = null;
   let busy = false;
   let seen = true;
+  let frame;
 
   function build() {
     const W = wall.clientWidth;
@@ -55,11 +56,20 @@ export function createWall(wall, { still }) {
     const first = phone && above > 2 ? above - 1 : above;
     Object.assign(name.style, { position: 'absolute', left: 0, right: 0, top: `${top + first * size}px`, height: `${band * size}px` });
 
+    // Let the browser paint the name and service taps before decorating it.
+    cancelAnimationFrame(frame);
+    if (tiles.length) fill(first, band);
+    else frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => fill(first, band));
+    });
+  }
+
+  function fill(first, band) {
     tiles.forEach((t) => clearTimeout(t.timer));
     tiles = [];
     at = new Map();
     box.style.setProperty('--tile', `${size}px`);
-    box.replaceChildren();
+    const grid = document.createDocumentFragment();
     for (let y = 0; y < rows; y++) {
       if (y >= first && y < first + band) continue;
       for (let x = 0; x < cols; x++) {
@@ -71,9 +81,10 @@ export function createWall(wall, { still }) {
         const t = { el, x, y, back: el.lastChild, timer: 0 };
         tiles.push(t);
         at.set(y * cols + x, t);
-        box.append(el);
+        grid.append(el);
       }
     }
+    box.replaceChildren(grid);
     paint();
   }
 
@@ -148,23 +159,25 @@ export function createWall(wall, { still }) {
     t.timer = setTimeout(() => t.el.classList.remove('is-turned'), 1500);
   }
 
-  build();
-  let w = wall.clientWidth;
-  let h = wall.clientHeight;
-  let later;
-  new ResizeObserver(() => {
-    if (wall.clientWidth === w && wall.clientHeight === h) return;
-    w = wall.clientWidth;
-    h = wall.clientHeight;
-    clearTimeout(later);
-    later = setTimeout(build, 120);
-  }).observe(wall);
-  new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(wall);
-
   return {
-    build,
+    start() {
+      build();
+      let w = wall.clientWidth;
+      let h = wall.clientHeight;
+      let later;
+      new ResizeObserver(() => {
+        clearTimeout(later);
+        if (wall.clientWidth === w && wall.clientHeight === h) return;
+        later = setTimeout(() => {
+          w = wall.clientWidth;
+          h = wall.clientHeight;
+          build();
+        }, 120);
+      }).observe(wall);
+    },
     play() {
       if (still) return;
+      new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(wall);
       wall.addEventListener('pointermove', touch);
       wall.addEventListener('pointerdown', touch);
       loop();

@@ -2,6 +2,21 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 
+gsap.registerPlugin(ScrollTrigger, SplitText);
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+let lenis;
+export async function smoothScroll() {
+  const { default: Lenis } = await import('lenis');
+  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95 });
+  if (document.body.classList.contains('menu-open')) lenis.stop();
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  if (import.meta.env.DEV) window.lenis = lenis;
+  return lenis;
+}
+
 const qs = (s, r = document) => r.querySelector(s);
 const qsa = (s, r = document) => [...r.querySelectorAll(s)];
 const EASE = 'expo.out';
@@ -75,7 +90,7 @@ function marquee() {
 }
 
 // Scroll down, ride up: each new floor drops in from above while the old one sinks away
-function floors(lenis) {
+function floors() {
   const section = qs('[data-floors]');
   const list = qsa('[data-floor]');
   const buttons = qsa('[data-lift]');
@@ -121,7 +136,7 @@ function floors(lenis) {
 
 // CSS holds the stage in place. Each programme, including the last, gets an
 // equal stretch of normal page scrolling before the next section moves in.
-export function initPrograms(lenis) {
+export function initPrograms() {
   const section = qs('#programs');
   const stage = qs('.programs__stage', section);
   const panels = qsa('.panel', stage);
@@ -212,9 +227,10 @@ function scenes() {
 const pause = () => (window.scheduler?.yield ? window.scheduler.yield() : new Promise((r) => setTimeout(r)));
 
 // Set up in small steps, so a slow phone can still answer taps in between
-export async function initMotion(lenis) {
-  for (const step of [marquee, counters, () => floors(lenis), headings, fades, scenes]) {
+export async function initMotion() {
+  for (const step of [marquee, counters, floors, headings, fades, scenes]) {
     step();
     await pause();
   }
+  ScrollTrigger.refresh();
 }

@@ -12,6 +12,35 @@ test('the page loads and scrolls to the end without errors or sideways scrolling
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
+test('the logo wall builds once and phones skip desktop scrolling code', async ({ page, isMobile }) => {
+  await page.addInitScript(() => {
+    window.tilesCreated = 0;
+    new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.target.classList?.contains('wall__tiles')) window.tilesCreated += record.addedNodes.length;
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await open(page);
+  await expect(page.locator('.tile.is-turned').first()).toBeAttached({ timeout: 8000 });
+  expect(await page.evaluate(() => window.tilesCreated)).toBe(await page.locator('.tile').count());
+  const smoothScroll = await page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/assets/lenis-')));
+  expect(smoothScroll).toBe(!isMobile);
+});
+
+test('data saving keeps the logos and skips wall photos and smooth scrolling', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
+  const optional = [];
+  page.on('request', (r) => {
+    if (/\/(images\/wall-|assets\/lenis-)/.test(r.url())) optional.push(r.url());
+  });
+  await open(page);
+  await expect(page.locator('.tile').first()).toBeVisible();
+  await expect(page.locator('#programs')).toHaveClass(/is-sequenced/);
+  await scrollThrough(page);
+  expect(optional).toEqual([]);
+});
+
 test('every contact link goes to the gym', async ({ page }) => {
   await open(page);
   const links = await page.locator('a').evaluateAll((as) => as.map((a) => ({ text: a.textContent.trim() || a.getAttribute('aria-label'), href: a.getAttribute('href') })));
@@ -185,11 +214,16 @@ test('the floating buttons stay off the front page and the contact section', asy
 
 test('with reduced motion the page is never covered and stays readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  const effects = [];
+  page.on('request', (r) => {
+    if (/\/(images\/wall-|assets\/(lenis|motion)-)/.test(r.url())) effects.push(r.url());
+  });
   await open(page);
   await expectStaticPrograms(page);
   await scrollThrough(page);
   const hidden = await page.locator('h2, .panel__body, .floor__text, .faq__list summary').evaluateAll((els) => els.filter((e) => Number(getComputedStyle(e).opacity) < 1).map((e) => e.textContent.trim()));
   expect(hidden, 'text left invisible').toEqual([]);
+  expect(effects).toEqual([]);
 });
 
 test('the page stays readable when the script cannot load', async ({ page }) => {
