@@ -106,10 +106,21 @@ export function initBuilder() {
 export function initDock() {
   const dock = qs('[data-dock]');
   if (!dock) return;
+  // Large text on a narrow phone can fill the programme cards edge to edge.
+  const narrow = window.matchMedia('(width < 19rem)');
+  const panels = qs('.panels');
+  let overPrograms = false;
   const seen = new Set();
+  const update = () => dock.classList.toggle('is-on', !seen.size && !(narrow.matches && overPrograms));
   const io = new IntersectionObserver((es) => {
-    es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-    dock.classList.toggle('is-on', seen.size === 0);
+    for (const entry of es) {
+      if (entry.target === panels) overPrograms = entry.isIntersecting;
+      else if (entry.isIntersecting) seen.add(entry.target);
+      else seen.delete(entry.target);
+    }
+    update();
   });
+  narrow.addEventListener('change', update);
+  if (panels) io.observe(panels);
   qsa('.hero, .kids__bar, .visit__ctas, .join, .footer').forEach((el) => io.observe(el));
 }

@@ -312,6 +312,7 @@ cite {
 
 .menu-btn {
   display: none;
+  flex: none;
   position: relative;
   width: 48px;
   height: 48px;
@@ -749,6 +750,32 @@ cite {
 
 .panel__body p {
   max-width: 27rem;
+}
+
+/* In the static layout, enlarged copy needs to grow independently of the photo. */
+@media (max-width: 24rem) {
+  .programs:not(.is-sequenced) .panel {
+    display: block;
+    min-height: 0;
+  }
+
+  .programs:not(.is-sequenced) picture {
+    display: block;
+    position: relative;
+    height: 65vw;
+  }
+
+  .programs:not(.is-sequenced) picture::after {
+    content: none;
+  }
+
+  .programs:not(.is-sequenced) .panel__body {
+    padding: 5vw;
+  }
+
+  .programs:not(.is-sequenced) .panel__name {
+    font-size: min(2.6rem, 15vw);
+  }
 }
 
 .programs.is-sequenced {
@@ -1739,7 +1766,7 @@ cite {
   }
 
   .lift button {
-    font-size: 1.2rem;
+    font-size: min(1.2rem, 5.25vw);
   }
 
   .lift__rail {
@@ -1797,6 +1824,7 @@ cite {
 
   .kids__bar dl > div {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
   }
@@ -1874,15 +1902,113 @@ cite {
   }
 }
 
-@media (max-width: 350px) {
+/* Use the browser's text size to decide when controls need a tighter layout. */
+@media (max-width: 24rem) {
+  :root {
+    --gutter: 5vw;
+  }
+
+  .header {
+    gap: 4vw;
+  }
+
   .logo {
-    font-size: 1.4rem;
+    font-size: min(1.6rem, 7vw);
   }
 
-  .lift button {
-    font-size: 1.05rem;
+  .logo img {
+    width: min(3.125rem, 16vw);
   }
 
+  .menu li a {
+    font-size: 15vw;
+  }
+
+  .menu > .btn {
+    flex: none;
+  }
+
+  .btn {
+    padding: 0.25em 4vw;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .dock .btn:first-child {
+    min-width: 0;
+  }
+
+  .kids__bar {
+    padding: 6vw;
+  }
+
+  .kids__bar dd {
+    font-size: min(1.8rem, 11vw);
+  }
+
+  .visit__info {
+    padding-inline: var(--gutter);
+    overflow-wrap: anywhere;
+  }
+
+  .visit th,
+  .visit td {
+    white-space: normal;
+  }
+
+  .builder fieldset {
+    min-width: 0;
+  }
+
+  .chip span {
+    padding-inline: 4vw;
+  }
+}
+
+@media (max-width: 19rem) {
+  .stats dl {
+    grid-template-columns: 1fr;
+  }
+
+  .stats dl > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .menu {
+    padding-top: max(108px, 4.25rem);
+    gap: 6vw;
+  }
+
+  .motion .lift {
+    top: 5.25rem;
+  }
+
+  .rooms__more b,
+  .quote {
+    font-size: min(1.8rem, 14vw);
+  }
+
+  .faq summary {
+    padding-right: 2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .dock {
+    width: auto;
+  }
+
+  .dock .btn:first-child {
+    flex: none;
+    width: 56px;
+    padding: 0;
+  }
+
+  .dock .btn span {
+    display: none;
+  }
 }
 
 /* Phones held sideways */
