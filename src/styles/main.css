@@ -270,7 +270,7 @@ cite {
   backdrop-filter: blur(14px);
 }
 
-.header.is-hidden {
+.header.is-hidden:not(:focus-within) {
   transform: translateY(-100%);
 }
 

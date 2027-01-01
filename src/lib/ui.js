@@ -14,15 +14,6 @@ export function initHours() {
   setInterval(update, 60000);
 }
 
-// ───────── Smooth anchor scrolling ─────────
-export function scrollToTarget(hash, lenis) {
-  const top = !hash || hash === '#top';
-  const target = top ? 0 : qs(hash);
-  if (!top && !target) return;
-  if (lenis) lenis.scrollTo(target, { duration: 1.6, offset: 0 });
-  else window.scrollTo({ top: top ? 0 : target.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
-}
-
 // ───────── Header: solid after the hero, hides on scroll down ─────────
 export function initHeader(lenis) {
   const header = qs('[data-header]');
@@ -35,6 +26,26 @@ export function initHeader(lenis) {
   if (lenis) lenis.on('scroll', ({ scroll }) => update(scroll));
   else window.addEventListener('scroll', () => update(window.scrollY), { passive: true });
   update(window.scrollY);
+}
+
+const linkedSection = () => qs('main:target, main > section:target');
+
+// Late font swaps can move the destination. Give up if the visitor has moved on.
+function alignAfterFonts() {
+  if (!location.hash || document.fonts.status !== 'loading') return;
+  const hash = location.hash;
+  const pending = new AbortController();
+  const cancel = () => pending.abort();
+  for (const event of ['wheel', 'touchmove', 'pointerdown', 'keydown', 'hashchange']) {
+    window.addEventListener(event, cancel, { passive: true, signal: pending.signal });
+  }
+  document.fonts.ready.then(() => {
+    requestAnimationFrame(() => {
+      if (pending.signal.aborted) return;
+      cancel();
+      if (location.hash === hash) linkedSection()?.scrollIntoView({ behavior: 'instant' });
+    });
+  });
 }
 
 // ───────── Mobile menu + anchor links ─────────
@@ -53,19 +64,26 @@ export function initMenu(lenis) {
     else lenis?.start();
   };
   btn.addEventListener('click', () => set(!open));
-  window.addEventListener('keydown', (e) => e.key === 'Escape' && open && set(false));
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !open) return;
+    set(false);
+    btn.focus({ preventScroll: true });
+  });
 
+  // Stop any in-flight animation, then let the browser handle the link and history.
+  const prepareNavigation = () => {
+    if (open) set(false);
+    lenis?.reset();
+  };
+  window.addEventListener('popstate', prepareNavigation);
+  window.addEventListener('hashchange', () => {
+    linkedSection()?.focus({ preventScroll: true });
+    alignAfterFonts();
+  });
+  alignAfterFonts();
   document.addEventListener('click', (e) => {
-    const a = e.target.closest('[data-scroll-to]');
-    if (!a) return;
-    e.preventDefault();
-    const hash = a.getAttribute('href');
-    if (open) {
-      set(false);
-      setTimeout(() => scrollToTarget(hash, lenis), 300);
-    } else {
-      scrollToTarget(hash, lenis);
-    }
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (e.target.closest('a[data-scroll-to]')) prepareNavigation();
   });
 }
 
