@@ -1,6 +1,22 @@
+import { CONTACT } from '../src/config.js';
 import { expect, open, scrollThrough, test } from './setup.js';
 
-const BUTTONS = 'a[data-builder-send], a[data-wa], a[data-tel], a[data-tel-link], a[data-directions], a[data-maps], a[data-instagram]';
+const WHATSAPP = `https://wa.me/${CONTACT.whatsappNumber}`;
+// Every link that leaves the site, in page order, and what a tap on it must count as.
+// Links are found by where they go, not by the data attributes the counting relies on,
+// so a button that loses its attribute or its destination fails here.
+const EXPECTED = [
+  [WHATSAPP, 'whatsapp', 'menu'],
+  [CONTACT.phoneHref, 'call', 'find_us'],
+  [CONTACT.directionsUrl, 'directions', 'find_us'],
+  [WHATSAPP, 'whatsapp', 'find_us'],
+  [WHATSAPP, 'whatsapp_builder', 'join'],
+  [CONTACT.phoneHref, 'call', 'join'],
+  [CONTACT.instagramUrl, 'instagram', 'footer'],
+  [CONTACT.mapsUrl, 'google_maps', 'footer'],
+  [WHATSAPP, 'whatsapp', 'floating'],
+  [CONTACT.phoneHref, 'call', 'floating'],
+];
 
 test('each contact button counts once, and says nothing about the visitor', async ({ page, outside }) => {
   await open(page, '/?utm_source=sample&visitor=test');
@@ -12,25 +28,19 @@ test('each contact button counts once, and says nothing about the visitor', asyn
   });
   await page.locator('input[value="train for HYROX"]').check({ force: true });
 
-  const total = await page.locator(BUTTONS).count();
-  expect(total).toBeGreaterThan(8);
-  const events = await page.locator(BUTTONS).evaluateAll((links) =>
-    links.map((a) => {
-      const before = window.events.length;
-      (a.querySelector('svg, span') ?? a).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-      return window.events.slice(before);
-    })
+  const counted = await page.locator('a').evaluateAll((links) =>
+    links
+      .filter((a) => a.origin !== location.origin)
+      .map((a) => {
+        const before = window.events.length;
+        (a.querySelector('svg, span') ?? a).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        const href = a.getAttribute('href') ?? 'no destination';
+        // the WhatsApp draft is checked in site.spec.js
+        return { to: href.startsWith('https://wa.me/') ? href.split('?')[0] : href, events: window.events.slice(before) };
+      })
   );
-  for (const e of events) expect(e).toHaveLength(1);
-
-  const seen = events.flat();
-  for (const e of seen) {
-    expect(Object.keys(e)).toEqual(['action', 'place']);
-    expect(['whatsapp_builder', 'whatsapp', 'call', 'directions', 'google_maps', 'instagram']).toContain(e.action);
-    expect(['menu', 'find_us', 'join', 'floating', 'footer']).toContain(e.place);
-  }
-  expect(new Set(seen.map((e) => e.action)).size, 'every kind of button is counted').toBe(6);
-  expect(seen.filter((e) => e.action === 'whatsapp_builder')).toEqual([{ action: 'whatsapp_builder', place: 'join' }]);
+  // an exact match, so an event can't carry anything besides the action and the place
+  expect(counted).toEqual(EXPECTED.map(([to, action, place]) => ({ to, events: [{ action, place }] })));
   expect(outside.filter((r) => r.url().includes('umami'))).toEqual([]);
 });
 

@@ -270,7 +270,7 @@ cite {
   backdrop-filter: blur(14px);
 }
 
-.header.is-hidden {
+.header.is-hidden:not(:focus-within) {
   transform: translateY(-100%);
 }
 
@@ -312,6 +312,7 @@ cite {
 
 .menu-btn {
   display: none;
+  flex: none;
   position: relative;
   width: 48px;
   height: 48px;
@@ -690,99 +691,324 @@ cite {
   opacity: 1;
 }
 
-/* Programs */
-
+/* Programs: readable cards until the scroll sequence is ready. */
 .panels {
-  display: flex;
-  gap: 8px;
-  height: clamp(25rem, 74svh, 45rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  gap: 1rem;
 }
 
 .panel {
   position: relative;
-  flex: 1 1 0;
+  display: flex;
+  align-items: end;
+  min-height: 26rem;
   min-width: 0;
-  overflow: hidden;
   border-radius: var(--radius);
   background: var(--ink-3);
-  transition: flex-grow 0.85s var(--out);
 }
 
-.panel.is-active {
-  flex-grow: 7;
+.panel picture,
+.panel picture::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.panel picture {
+  overflow: hidden;
+}
+
+.panel picture::after {
+  content: '';
+  background: linear-gradient(180deg, rgb(10 10 10 / 0.25), transparent 25%, rgb(10 10 10 / 0.96));
 }
 
 .panel img {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: max(100%, 46vw);
-  max-width: none;
+  width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 62%;
-  transform: translateX(-50%);
-  filter: grayscale(1) brightness(0.62);
-  transition: filter 0.6s;
-}
-
-.panel.is-active img {
-  filter: none;
-}
-
-.panel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgb(10 10 10 / 0.35), transparent 40%, rgb(10 10 10 / 0.92));
-  pointer-events: none;
 }
 
 .panel__btn {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  width: 100%;
-  padding-top: 1.5rem;
-  outline-offset: -4px;
-}
-
-.panel__btn span {
-  writing-mode: vertical-rl;
-  font: 900 clamp(1.7rem, 2.5vw, 2.6rem) / 1 var(--display);
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: opacity 0.3s 0.25s;
+  display: none;
 }
 
 .panel__body {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 1;
-  width: min(46vw, 640px);
-  padding: clamp(1.4rem, 2.4vw, 2.4rem);
-  opacity: 0;
-  translate: 0 18px;
-  transition: opacity 0.2s, translate 0.2s;
+  position: relative;
+  padding: clamp(1.25rem, 2.4vw, 2.4rem);
 }
 
 .panel__name {
-  margin-bottom: 0.7rem;
-  font: 900 clamp(3.2rem, 5.8vw, 6rem) / 0.84 var(--display);
+  margin-bottom: 0.75rem;
+  font: 900 clamp(2.6rem, 4vw, 4rem) / 0.94 var(--display);
   text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
-.panel__body p:last-child {
+.panel__body p {
   max-width: 27rem;
+}
+
+/* In the static layout, enlarged copy needs to grow independently of the photo. */
+@media (max-width: 24rem) {
+  .programs:not(.is-sequenced) .panel {
+    display: block;
+    min-height: 0;
+  }
+
+  .programs:not(.is-sequenced) picture {
+    display: block;
+    position: relative;
+    height: 65vw;
+  }
+
+  .programs:not(.is-sequenced) picture::after {
+    content: none;
+  }
+
+  .programs:not(.is-sequenced) .panel__body {
+    padding: 5vw;
+  }
+
+  .programs:not(.is-sequenced) .panel__name {
+    font-size: min(2.6rem, 15vw);
+  }
+}
+
+.programs.is-sequenced {
+  height: calc(100svh + var(--steps) * 85svh);
+  padding: 0;
+}
+
+.is-sequenced .programs__stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  padding-block: max(5.5rem, 11svh) max(6rem, 12svh);
+}
+
+.is-sequenced .head {
+  margin-bottom: clamp(1rem, 4svh, 3rem);
+}
+
+.is-sequenced .title {
+  font-size: min(7.25vw, 11svh);
+}
+
+.is-sequenced .panels {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+  counter-reset: program;
+}
+
+.is-sequenced .panel {
+  min-height: 0;
+  counter-increment: program;
+}
+
+.is-sequenced .panel__btn {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  outline-offset: -4px;
+}
+
+.is-sequenced .panel__body {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 12px;
+  transition: opacity 0.15s, translate 0.15s, visibility 0s 0.15s;
 }
 
 .panel.is-active .panel__body {
   opacity: 1;
+  visibility: visible;
   translate: 0 0;
-  transition: opacity 0.6s 0.25s, translate 0.8s 0.25s var(--out);
+  transition: opacity 0.3s 0.12s, translate 0.45s 0.12s var(--out);
+}
+
+@media (min-width: 901px) and (min-height: 601px) {
+  .is-sequenced .panels {
+    display: flex;
+  }
+
+  .is-sequenced .panel {
+    flex: 1 1 0;
+    overflow: hidden;
+    transition: flex-grow 0.55s var(--out);
+  }
+
+  .panel.is-active {
+    flex-grow: var(--steps);
+  }
+
+  .is-sequenced .panel img {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    width: max(100%, 46vw);
+    max-width: none;
+    transition: filter 0.4s;
+  }
+
+  .is-sequenced .panel:not(.is-active) img {
+    filter: grayscale(1) brightness(0.55);
+  }
+
+  .is-sequenced .panel__btn {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding-top: 1.5rem;
+    align-items: start;
+  }
+
+  .panel__btn span {
+    writing-mode: vertical-rl;
+    font: 900 min(2.5vw, 4.25svh, 2.6rem) / 1 var(--display);
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: opacity 0.2s;
+  }
+
+  .is-active .panel__btn span {
+    opacity: 0;
+  }
+
+  .is-sequenced .panel__body {
+    flex: none;
+    width: min(46vw, 40rem);
+  }
+
+  .is-sequenced .panel__name {
+    font-size: min(5.4vw, 9svh, 5.5rem);
+  }
+}
+
+@media (max-width: 900px), (max-height: 600px) {
+  .is-sequenced .programs__stage {
+    padding-block: 5rem calc(5.75rem + env(safe-area-inset-bottom));
+  }
+
+  .is-sequenced .head {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .is-sequenced .title {
+    font-size: min(14vw, 8svh);
+  }
+
+  .is-sequenced .head p {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .is-sequenced .panels {
+    grid-template-columns: repeat(var(--steps), 1fr);
+    align-items: end;
+    gap: 4px;
+  }
+
+  .is-sequenced .panel {
+    position: static;
+    background: none;
+  }
+
+  .is-sequenced .panel picture {
+    bottom: 3.75rem;
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  .panel.is-active picture {
+    opacity: 1;
+  }
+
+  .is-sequenced .panel__body {
+    position: absolute;
+    inset: auto 0 3.75rem;
+    z-index: 1;
+  }
+
+  .is-sequenced .panel__btn {
+    align-items: center;
+    min-height: 44px;
+    border-top: 3px solid var(--line);
+    color: var(--mute);
+    font: 900 1.35rem/1 var(--display);
+  }
+
+  .is-active .panel__btn {
+    border-color: var(--volt);
+    color: var(--volt);
+  }
+
+  .panel__btn::before {
+    content: counter(program, decimal-leading-zero) / '';
+  }
+
+  .panel__btn span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+
+@media (max-height: 680px) {
+  .is-sequenced .panel picture::after {
+    background: linear-gradient(rgb(10 10 10 / 0.42), rgb(10 10 10 / 0.92));
+  }
+
+  .is-sequenced .panel__body {
+    padding: 1rem;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .is-sequenced .panel__name {
+    font-size: 2.1rem;
+  }
+}
+
+@media (max-height: 680px) and (max-width: 559px) {
+  .is-sequenced .head p {
+    display: none;
+  }
+}
+
+@media (max-height: 600px) and (min-width: 560px) {
+  .is-sequenced .programs__stage {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    gap: 3vw;
+    padding-block: min(5rem, 20svh) 0.75rem;
+    padding-right: calc(var(--gutter) + 4.5rem);
+  }
+
+  .is-sequenced .head {
+    grid-template-columns: 1fr;
+    align-self: center;
+    margin: 0;
+  }
+
+  .is-sequenced .title {
+    font-size: min(5vw, 12svh);
+  }
+
+  .is-sequenced .head p {
+    font-size: 0.9rem;
+  }
 }
 
 /* Kids: the one daylight moment on the page */
@@ -1460,53 +1686,6 @@ cite {
     border-top: 1px solid var(--line);
   }
 
-  .panels {
-    flex-direction: column;
-    height: auto;
-  }
-
-  .panel,
-  .panel.is-active {
-    flex: none;
-  }
-
-  .panel {
-    height: 78px;
-    transition: height 0.7s var(--out);
-  }
-
-  .panel.is-active {
-    height: 430px;
-  }
-
-  .panel img {
-    top: 50%;
-    width: 100%;
-    height: 430px;
-    transform: translate(-50%, -50%);
-  }
-
-  .panel__btn {
-    align-items: center;
-    justify-content: flex-start;
-    padding: 0 1.25rem;
-  }
-
-  .panel__btn span {
-    writing-mode: initial;
-    font-size: 2.1rem;
-    transition-delay: 0s;
-  }
-
-  .panel__body {
-    width: 100%;
-    padding: 1.25rem;
-  }
-
-  .panel__name {
-    font-size: 3.4rem;
-  }
-
   .reviews__score {
     font-size: min(47vw, 60svh);
   }
@@ -1587,7 +1766,7 @@ cite {
   }
 
   .lift button {
-    font-size: 1.2rem;
+    font-size: min(1.2rem, 5.25vw);
   }
 
   .lift__rail {
@@ -1623,11 +1802,6 @@ cite {
   }
 }
 
-.panel.is-active .panel__btn span {
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
 @media (max-width: 700px) {
   .hero__location {
     font-size: 1rem;
@@ -1650,6 +1824,7 @@ cite {
 
   .kids__bar dl > div {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
   }
@@ -1727,15 +1902,113 @@ cite {
   }
 }
 
-@media (max-width: 350px) {
+/* Use the browser's text size to decide when controls need a tighter layout. */
+@media (max-width: 24rem) {
+  :root {
+    --gutter: 5vw;
+  }
+
+  .header {
+    gap: 4vw;
+  }
+
   .logo {
-    font-size: 1.4rem;
+    font-size: min(1.6rem, 7vw);
   }
 
-  .lift button {
-    font-size: 1.05rem;
+  .logo img {
+    width: min(3.125rem, 16vw);
   }
 
+  .menu li a {
+    font-size: 15vw;
+  }
+
+  .menu > .btn {
+    flex: none;
+  }
+
+  .btn {
+    padding: 0.25em 4vw;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .dock .btn:first-child {
+    min-width: 0;
+  }
+
+  .kids__bar {
+    padding: 6vw;
+  }
+
+  .kids__bar dd {
+    font-size: min(1.8rem, 11vw);
+  }
+
+  .visit__info {
+    padding-inline: var(--gutter);
+    overflow-wrap: anywhere;
+  }
+
+  .visit th,
+  .visit td {
+    white-space: normal;
+  }
+
+  .builder fieldset {
+    min-width: 0;
+  }
+
+  .chip span {
+    padding-inline: 4vw;
+  }
+}
+
+@media (max-width: 19rem) {
+  .stats dl {
+    grid-template-columns: 1fr;
+  }
+
+  .stats dl > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .menu {
+    padding-top: max(108px, 4.25rem);
+    gap: 6vw;
+  }
+
+  .motion .lift {
+    top: 5.25rem;
+  }
+
+  .rooms__more b,
+  .quote {
+    font-size: min(1.8rem, 14vw);
+  }
+
+  .faq summary {
+    padding-right: 2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .dock {
+    width: auto;
+  }
+
+  .dock .btn:first-child {
+    flex: none;
+    width: 56px;
+    padding: 0;
+  }
+
+  .dock .btn span {
+    display: none;
+  }
 }
 
 /* Phones held sideways */
@@ -1795,11 +2068,6 @@ cite {
 
   .lift button {
     font-size: 1.15rem;
-  }
-
-  .panel.is-active,
-  .panel img {
-    height: 17.5rem;
   }
 
   .kids {
