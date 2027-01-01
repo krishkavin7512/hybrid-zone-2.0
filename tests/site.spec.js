@@ -64,17 +64,74 @@ test('Escape closes the phone menu', async ({ page, isMobile }) => {
   await expect(page.locator('body')).not.toHaveClass(/menu-open/);
 });
 
-test('all seven programmes are there, in order, and open one at a time', async ({ page }) => {
-  await open(page);
-  const buttons = page.locator('.panel__btn');
-  await expect(buttons).toHaveText(['HYROX', 'Strength', 'CrossFit', 'Calisthenics', 'Cardio', 'Sports and rehab', 'Boxing and bootcamp']);
-  for (let i = 0; i < 7; i++) {
-    await buttons.nth(i).evaluate((b) => b.click());
-    await expect(page.locator('.panel__btn[aria-expanded="true"]')).toHaveCount(1);
-    await expect(buttons.nth(i)).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('.panel__body').nth(i)).toContainText(/\w{4,}/);
+test('scroll reveals one programme at a time, holds the last and reverses', async ({ page }) => {
+  await open(page, '/#programs');
+  const section = page.locator('#programs');
+  const stage = section.locator('.programs__stage');
+  const names = ['HYROX', 'Strength', 'CrossFit', 'Calisthenics', 'Cardio', 'Sports and rehab', 'Boxing and bootcamp'];
+  await expect(section.locator('.panel__name')).toHaveText(names);
+  await atTop(section);
+
+  const scrollToStep = (step) => section.evaluate((el, [position, count]) => {
+    const distance = el.offsetHeight - el.querySelector('.programs__stage').offsetHeight;
+    window.scrollTo(0, scrollY + el.getBoundingClientRect().top + distance * position / count);
+  }, [step, names.length]);
+
+  const kids = page.locator('#kids');
+  for (const i of [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0]) {
+    await scrollToStep(i + 0.5);
+    await expect(section.locator('.is-active .panel__name')).toHaveText(names[i]);
+    await expect(section.locator('.is-active .panel__body')).toBeInViewport({ ratio: 1 });
+    await expect(section.locator('.is-active img')).toBeInViewport();
+    await expect(kids).not.toBeInViewport();
+    await atTop(stage);
+    if (i === 6) {
+      await scrollToStep(6.95);
+      await atTop(stage);
+      await expect(kids).not.toBeInViewport();
+      await expect(section.locator('.is-active .panel__body')).toHaveCSS('opacity', '1');
+      await scrollToStep(7.6);
+      await expect(kids).toBeInViewport();
+      await expect(section.locator('.is-active .panel__name')).toHaveText(names[6]);
+    }
   }
 });
+
+test('rotating the phone or resizing the window keeps the selected programme', async ({ page, isMobile }) => {
+  await open(page, '/#programs');
+  const selected = page.locator('.panel__btn').nth(5);
+  await selected.click();
+  await expect(selected).toHaveAttribute('aria-expanded', 'true');
+  await page.setViewportSize(isMobile ? { width: 844, height: 390 } : { width: 1180, height: 672 });
+  await atTop(page.locator('.programs__stage'));
+  await expect(page.locator('.is-active .panel__name')).toHaveText('Sports and rehab');
+  await expect(page.locator('.is-active .panel__body')).toBeInViewport({ ratio: 1 });
+});
+
+test('programme controls and direct Kids links work independently of scrolling', async ({ page, isMobile }) => {
+  await open(page, '/#programs');
+  const buttons = page.locator('.panel__btn');
+  if (isMobile) await buttons.last().tap();
+  else await buttons.last().click();
+  await expect(buttons.last()).toHaveAttribute('aria-expanded', 'true');
+  await buttons.nth(1).press('Enter');
+  await expect(buttons.nth(1)).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.panel__btn[aria-expanded="true"]')).toHaveCount(1);
+  await page.goto('/#kids');
+  await atTop(page.locator('#kids'));
+  await page.reload();
+  await atTop(page.locator('#kids'));
+});
+
+async function expectStaticPrograms(page) {
+  await expect(page.locator('.panel__btn:visible')).toHaveCount(0);
+  const descriptions = page.locator('.panel__body p');
+  await expect(descriptions).toHaveCount(7);
+  for (const text of await descriptions.all()) {
+    await expect(text).toBeVisible();
+    await expect(text).toHaveText(/\w{4,}/);
+  }
+}
 
 test('the floating buttons stay off the front page and the contact section', async ({ page }) => {
   await open(page);
@@ -90,8 +147,9 @@ test('the floating buttons stay off the front page and the contact section', asy
 test('with reduced motion the page is never covered and stays readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
+  await expectStaticPrograms(page);
   await scrollThrough(page);
-  const hidden = await page.locator('h2, .panel__body, .floor__text, .faq__list summary').evaluateAll((els) => els.filter((e) => Number(getComputedStyle(e).opacity) < 1 && e.closest('.panel') === null).map((e) => e.textContent.trim()));
+  const hidden = await page.locator('h2, .panel__body, .floor__text, .faq__list summary').evaluateAll((els) => els.filter((e) => Number(getComputedStyle(e).opacity) < 1).map((e) => e.textContent.trim()));
   expect(hidden, 'text left invisible').toEqual([]);
 });
 
@@ -102,6 +160,7 @@ test('the page stays readable when the script cannot load', async ({ page }) => 
   await expect(page.locator('.doors')).toBeHidden();
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   await expect(page.locator('.faq__list summary').first()).toBeVisible();
+  await expectStaticPrograms(page);
 });
 
 test('contact links work without JavaScript', async ({ browser, baseURL }) => {

@@ -8,9 +8,9 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
 import { render } from './lib/render.js';
-import { heroIntro, initMotion } from './lib/motion.js';
+import { heroIntro, initMotion, initPrograms } from './lib/motion.js';
 import { createWall } from './lib/wall.js';
-import { initBuilder, initDock, initHeader, initHours, initMenu, initPanels } from './lib/ui.js';
+import { initBuilder, initDock, initHeader, initHours, initMenu } from './lib/ui.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -20,7 +20,6 @@ document.documentElement.classList.toggle('motion', !reduced);
 
 render();
 initHours();
-initPanels();
 initBuilder();
 initDock();
 
@@ -36,6 +35,8 @@ if (!reduced && !touch) {
 }
 
 initHeader(lenis);
+// Reserve the full sequence before the browser follows a link to a later section.
+initPrograms(lenis);
 
 const fonts = Promise.all([
   document.fonts.load('900 1em "Big Shoulders"'),
