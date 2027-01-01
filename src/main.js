@@ -18,9 +18,6 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.documentElement.classList.toggle('motion', !reduced);
 
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-window.scrollTo(0, 0);
-
 render();
 initHours();
 initPanels();
@@ -39,12 +36,13 @@ if (!reduced && !touch) {
 }
 
 initHeader(lenis);
-initMenu(lenis);
 
 const fonts = Promise.all([
   document.fonts.load('900 1em "Big Shoulders"'),
   document.fonts.load('400 1em "Inter Tight"'),
 ]).catch(() => {});
+initMenu(lenis);
+
 const wall = createWall(document.querySelector('[data-wall]'), { still: reduced || Boolean(navigator.connection?.saveData) });
 // Never cover content the visitor has already seen on a slow connection.
 if (!reduced && !performance.getEntriesByName('first-contentful-paint').length) {
