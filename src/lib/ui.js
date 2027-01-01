@@ -87,22 +87,6 @@ export function initMenu(lenis) {
   });
 }
 
-// ───────── Programs: one panel open at a time ─────────
-export function initPanels() {
-  const panels = qsa('[data-panels] .panel');
-  const open = (i) =>
-    panels.forEach((p, j) => {
-      p.classList.toggle('is-active', i === j);
-      qs('button', p).setAttribute('aria-expanded', String(i === j));
-    });
-  const hover = window.matchMedia('(hover: hover) and (min-width: 901px)');
-  panels.forEach((p, i) => {
-    qs('button', p).addEventListener('click', () => open(i));
-    qs('button', p).addEventListener('focus', () => hover.matches && open(i));
-    p.addEventListener('pointerenter', () => hover.matches && open(i));
-  });
-}
-
 // ───────── Message builder: two taps write the WhatsApp message ─────────
 export function initBuilder() {
   const form = qs('[data-builder]');

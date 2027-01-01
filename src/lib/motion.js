@@ -119,6 +119,88 @@ function floors(lenis) {
   );
 }
 
+// CSS holds the stage in place. Each programme, including the last, gets an
+// equal stretch of normal page scrolling before the next section moves in.
+export function initPrograms(lenis) {
+  const section = qs('#programs');
+  const stage = qs('.programs__stage', section);
+  const panels = qsa('.panel', stage);
+  const buttons = panels.map((panel) => qs('.panel__btn', panel));
+  const count = panels.length;
+
+  const fits = '(min-height: 32rem) or ((min-width: 35rem) and (min-height: 20rem))';
+  gsap.matchMedia().add(`(prefers-reduced-motion: no-preference) and (${fits})`, () => {
+    let current = -1;
+    const update = ({ progress }) => {
+      const next = Math.min(count - 1, Math.floor(progress * count));
+      if (next === current) return;
+      current = next;
+      panels.forEach((panel, i) => {
+        panel.classList.toggle('is-active', i === next);
+        buttons[i].setAttribute('aria-expanded', String(i === next));
+      });
+    };
+
+    const reset = () => {
+      section.classList.remove('is-sequenced');
+      section.style.removeProperty('--steps');
+      panels.forEach((panel, i) => {
+        panel.classList.remove('is-active');
+        buttons[i].removeAttribute('aria-expanded');
+      });
+    };
+
+    section.style.setProperty('--steps', count);
+    section.classList.add('is-sequenced');
+    let trigger;
+    try {
+      trigger = ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: () => '+=' + (section.offsetHeight - stage.offsetHeight),
+        onRefresh: update,
+        onUpdate: update,
+      });
+    } catch (error) {
+      reset();
+      console.error(error);
+      return;
+    }
+
+    // Taps and keyboard activation move the page to the chosen stage, so the
+    // next wheel or touch movement continues from the same programme.
+    const goTo = (progress) => {
+      lenis?.reset();
+      const top = trigger.start + progress * (trigger.end - trigger.start);
+      window.scrollTo({ top, behavior: 'instant' });
+    };
+    const select = (event) => {
+      const index = buttons.indexOf(event.target.closest('.panel__btn'));
+      if (index >= 0 && index !== current) goTo((index + 0.5) / count);
+    };
+    // Preserve progress before ScrollTrigger recalculates the page on rotation.
+    // A collapsing phone toolbar doesn't change the stage's small viewport height.
+    let height = stage.offsetHeight;
+    let width = stage.offsetWidth;
+    const resize = () => {
+      if (height === stage.offsetHeight && width === stage.offsetWidth) return;
+      height = stage.offsetHeight;
+      width = stage.offsetWidth;
+      if (!trigger.isActive) return;
+      const progress = trigger.progress;
+      trigger.refresh();
+      goTo(progress);
+    };
+    stage.addEventListener('click', select);
+    window.addEventListener('resize', resize, true);
+    return () => {
+      stage.removeEventListener('click', select);
+      window.removeEventListener('resize', resize, true);
+      reset();
+    };
+  });
+}
+
 function scenes() {
   gsap.fromTo('.kids__media', { yPercent: -10 }, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '.kids', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.fromTo('.visit__photo img', { scale: 1.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.visit__photo', start: 'top bottom', end: 'center center', scrub: true } });
