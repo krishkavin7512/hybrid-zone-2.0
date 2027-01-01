@@ -8,9 +8,9 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
 import { render } from './lib/render.js';
-import { heroIntro, initMotion } from './lib/motion.js';
+import { heroIntro, initMotion, initPrograms } from './lib/motion.js';
 import { createWall } from './lib/wall.js';
-import { initBuilder, initDock, initHeader, initHours, initMenu, initPanels } from './lib/ui.js';
+import { initBuilder, initDock, initHeader, initHours, initMenu } from './lib/ui.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -18,12 +18,8 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.documentElement.classList.toggle('motion', !reduced);
 
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-window.scrollTo(0, 0);
-
 render();
 initHours();
-initPanels();
 initBuilder();
 initDock();
 
@@ -39,12 +35,15 @@ if (!reduced && !touch) {
 }
 
 initHeader(lenis);
-initMenu(lenis);
+// Reserve the full sequence before the browser follows a link to a later section.
+initPrograms(lenis);
 
 const fonts = Promise.all([
   document.fonts.load('900 1em "Big Shoulders"'),
   document.fonts.load('400 1em "Inter Tight"'),
 ]).catch(() => {});
+initMenu(lenis);
+
 const wall = createWall(document.querySelector('[data-wall]'), { still: reduced || Boolean(navigator.connection?.saveData) });
 // Never cover content the visitor has already seen on a slow connection.
 if (!reduced && !performance.getEntriesByName('first-contentful-paint').length) {
