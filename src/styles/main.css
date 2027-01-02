@@ -228,7 +228,10 @@ cite {
 /* Lift doors */
 
 .doors {
-  display: none;
+  /* Visible only during the opening animation, even if JavaScript never loads. */
+  display: flex;
+  visibility: hidden;
+  animation: entrance 0.9s;
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -237,17 +240,34 @@ cite {
 
 .doors i {
   flex: 1;
-  /* without this the screen freezes for a moment while the doors slide */
-  will-change: transform;
+  animation: slide-open 0.9s cubic-bezier(0.87, 0, 0.13, 1);
   background: linear-gradient(90deg, #171514, #211e1c 50%, #171514);
 }
 
 .doors i:first-child {
+  --exit: -101%;
   border-right: 2px solid var(--volt);
 }
 
 .doors i:last-child {
+  --exit: 101%;
   border-left: 2px solid var(--volt);
+}
+
+@keyframes entrance {
+  from, to { visibility: visible; }
+}
+
+@keyframes slide-open {
+  to { transform: translateX(var(--exit)); }
+}
+
+[data-hero-fade] {
+  animation: rise 0.8s 0.55s var(--out) backwards;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
 }
 
 /* Header */
@@ -2084,11 +2104,13 @@ cite {
   *,
   *::before,
   *::after {
-    animation: none !important;
+    /* Finish immediately without restarting the intro if the preference changes later. */
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 
   .doors {
-    display: none !important;
+    visibility: hidden !important;
   }
 }

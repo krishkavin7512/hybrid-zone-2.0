@@ -15,7 +15,7 @@ export function initHours() {
 }
 
 // ───────── Header: solid after the hero, hides on scroll down ─────────
-export function initHeader(lenis) {
+export function initHeader() {
   const header = qs('[data-header]');
   let lastY = 0;
   const update = (y) => {
@@ -23,23 +23,22 @@ export function initHeader(lenis) {
     header.classList.toggle('is-hidden', y > lastY && y > window.innerHeight * 0.6 && !document.body.classList.contains('menu-open'));
     lastY = y;
   };
-  if (lenis) lenis.on('scroll', ({ scroll }) => update(scroll));
-  else window.addEventListener('scroll', () => update(window.scrollY), { passive: true });
+  window.addEventListener('scroll', () => update(window.scrollY), { passive: true });
   update(window.scrollY);
 }
 
 const linkedSection = () => qs('main:target, main > section:target');
 
-// Late font swaps can move the destination. Give up if the visitor has moved on.
-function alignAfterFonts() {
-  if (!location.hash || document.fonts.status !== 'loading') return;
+// Fonts and the programme sequence can move the destination. Stop if the visitor moves on.
+function alignAfterLayout(layout) {
+  if (!location.hash) return;
   const hash = location.hash;
   const pending = new AbortController();
   const cancel = () => pending.abort();
   for (const event of ['wheel', 'touchmove', 'pointerdown', 'keydown', 'hashchange']) {
     window.addEventListener(event, cancel, { passive: true, signal: pending.signal });
   }
-  document.fonts.ready.then(() => {
+  Promise.all([document.fonts.ready, layout]).then(() => {
     requestAnimationFrame(() => {
       if (pending.signal.aborted) return;
       cancel();
@@ -49,7 +48,7 @@ function alignAfterFonts() {
 }
 
 // ───────── Mobile menu + anchor links ─────────
-export function initMenu(lenis) {
+export function initMenu(getLenis, layout) {
   const btn = qs('[data-menu-toggle]');
   const menu = qs('#menu');
   let open = false;
@@ -60,8 +59,8 @@ export function initMenu(lenis) {
     btn.setAttribute('aria-expanded', String(v));
     menu.setAttribute('aria-hidden', String(!v));
     menu.inert = !v;
-    if (v) lenis?.stop();
-    else lenis?.start();
+    if (v) getLenis()?.stop();
+    else getLenis()?.start();
   };
   btn.addEventListener('click', () => set(!open));
   window.addEventListener('keydown', (e) => {
@@ -73,14 +72,14 @@ export function initMenu(lenis) {
   // Stop any in-flight animation, then let the browser handle the link and history.
   const prepareNavigation = () => {
     if (open) set(false);
-    lenis?.reset();
+    getLenis()?.reset();
   };
   window.addEventListener('popstate', prepareNavigation);
   window.addEventListener('hashchange', () => {
     linkedSection()?.focus({ preventScroll: true });
-    alignAfterFonts();
+    alignAfterLayout(layout);
   });
-  alignAfterFonts();
+  alignAfterLayout(layout);
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     if (e.target.closest('a[data-scroll-to]')) prepareNavigation();
