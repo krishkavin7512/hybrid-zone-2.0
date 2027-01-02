@@ -22,29 +22,6 @@ const qsa = (s, r = document) => [...r.querySelectorAll(s)];
 const EASE = 'expo.out';
 const once = (trigger, start = 'top 85%') => ({ trigger, start, once: true });
 
-// Lift doors slide open on the logo wall
-export function heroIntro() {
-  const doors = qs('.doors');
-  if (!doors) return;
-
-  const intro = gsap.timeline({ paused: true });
-  // The intro lasts 1.35s. A separate timer still runs if GSAP stalls.
-  const fallback = setTimeout(() => {
-    doors.remove();
-    intro.revert();
-  }, 1800);
-  intro.eventCallback('onComplete', () => {
-    clearTimeout(fallback);
-    doors.remove();
-  });
-  intro
-    .to(doors.firstElementChild, { xPercent: -101, duration: 0.9, ease: 'expo.inOut' }, 0)
-    .to(doors.lastElementChild, { xPercent: 101, duration: 0.9, ease: 'expo.inOut' }, 0)
-    .from('[data-hero-fade]', { y: 24, opacity: 0, duration: 0.8, ease: EASE }, 0.55);
-  doors.style.display = 'flex';
-  intro.play();
-}
-
 function headings() {
   qsa('[data-split]').forEach((el) => {
     SplitText.create(el, {

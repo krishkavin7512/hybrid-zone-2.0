@@ -5,6 +5,38 @@ import { expect, open, PAGES, scrollThrough, test, waitsFor } from './setup.js';
 const top = (locator) => locator.evaluate((e) => Math.round(e.getBoundingClientRect().top));
 const atTop = (locator) => expect.poll(() => top(locator).then(Math.abs), { timeout: 8000 }).toBeLessThan(5);
 
+// Observe from the first frame. Waiting only for hidden doors also passes if they never opened.
+async function watchDoors(page) {
+  await page.addInitScript(() => {
+    window.entrance = { visible: false, separated: false };
+    document.addEventListener('animationstart', (event) => {
+      if (!event.target.matches('.doors')) return;
+      const doors = event.target;
+      const sample = () => {
+        if (getComputedStyle(doors).visibility !== 'visible' || !doors.offsetWidth) return;
+        const left = doors.firstElementChild.getBoundingClientRect();
+        const right = doors.lastElementChild.getBoundingClientRect();
+        if (left.right > 0 && right.left < innerWidth) {
+          window.entrance.visible = true;
+          if (left.right < innerWidth * 0.4 && right.left > innerWidth * 0.6) {
+            window.entrance.separated = true;
+            return;
+          }
+        }
+        requestAnimationFrame(sample);
+      };
+      sample();
+    });
+  });
+}
+
+test('both doors appear, slide apart and clear the heading', async ({ page }) => {
+  await watchDoors(page);
+  await open(page);
+  expect(await page.evaluate(() => window.entrance)).toEqual({ visible: true, separated: true });
+  await expect(page.locator('.wall__name')).toBeInViewport();
+});
+
 test('the page loads and scrolls to the end without errors or sideways scrolling', async ({ page }) => {
   await open(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
@@ -214,6 +246,7 @@ test('the floating buttons stay off the front page and the contact section', asy
 
 test('with reduced motion the page is never covered and stays readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await watchDoors(page);
   const effects = [];
   page.on('request', (r) => {
     if (/\/(images\/wall-|assets\/(lenis|motion)-)/.test(r.url())) effects.push(r.url());
@@ -223,6 +256,10 @@ test('with reduced motion the page is never covered and stays readable', async (
   await scrollThrough(page);
   const hidden = await page.locator('h2, .panel__body, .floor__text, .faq__list summary').evaluateAll((els) => els.filter((e) => Number(getComputedStyle(e).opacity) < 1).map((e) => e.textContent.trim()));
   expect(hidden, 'text left invisible').toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(page.locator('.doors')).toBeHidden();
+  expect(await page.evaluate(() => window.entrance.visible)).toBe(false);
   expect(effects).toEqual([]);
 });
 

@@ -26,8 +26,6 @@ async function prepareLayout() {
   const motion = await import('./lib/motion.js');
   document.documentElement.classList.add('motion');
   motion.initPrograms();
-  // Never cover content the visitor has already seen on a slow connection.
-  if (!performance.getEntriesByName('first-contentful-paint').length) motion.heroIntro();
   return motion;
 }
 const layout = prepareLayout().catch(console.warn);
