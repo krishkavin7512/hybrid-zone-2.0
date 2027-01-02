@@ -1592,6 +1592,41 @@ cite {
   margin-left: 1.75rem;
 }
 
+/* Privacy page */
+
+.legal__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem var(--gutter);
+}
+
+.legal {
+  max-width: calc(42rem + 2 * var(--gutter));
+  padding: clamp(2.5rem, 6vw, 5rem) var(--gutter) clamp(4rem, 8vw, 7rem);
+}
+
+.legal h2 {
+  margin-top: 2.5rem;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.legal p,
+.legal ul {
+  margin-top: 0.75rem;
+}
+
+.legal .title + p {
+  margin-top: 1.5rem;
+  color: var(--mute);
+}
+
+.legal li + li {
+  margin-top: 0.75rem;
+}
+
 /* Floating buttons */
 
 .dock {
