@@ -1,4 +1,5 @@
-/* Trimmed to the characters the site uses. The rupee sign sits in its own tiny file. */
+/* Trimmed to the characters the site uses. The rupee sign sits in its own tiny file.
+   no-inline keeps those two as real files, because the security policy only allows fonts from this site. */
 @font-face {
   font-family: 'Big Shoulders';
   src: url('../fonts/big-shoulders-900.woff2') format('woff2');
@@ -8,7 +9,7 @@
 
 @font-face {
   font-family: 'Big Shoulders';
-  src: url('../fonts/big-shoulders-900-rupee.woff2') format('woff2');
+  src: url('../fonts/big-shoulders-900-rupee.woff2?no-inline') format('woff2');
   font-weight: 700 900;
   font-display: swap;
   unicode-range: U+20B9;
@@ -23,7 +24,7 @@
 
 @font-face {
   font-family: 'Inter Tight';
-  src: url('../fonts/inter-tight-rupee.woff2') format('woff2');
+  src: url('../fonts/inter-tight-rupee.woff2?no-inline') format('woff2');
   font-weight: 400 700;
   font-display: swap;
   unicode-range: U+20B9;

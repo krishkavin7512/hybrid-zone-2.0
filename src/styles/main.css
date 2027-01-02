@@ -154,6 +154,10 @@ cite {
   flex: none;
 }
 
+.sprite {
+  position: absolute;
+}
+
 .star {
   color: var(--volt);
   width: 0.72em;
@@ -729,6 +733,10 @@ cite {
   height: 100%;
   object-fit: cover;
   object-position: 50% 62%;
+}
+
+.panel .panel__low {
+  object-position: 50% 88%;
 }
 
 .panel__btn {
