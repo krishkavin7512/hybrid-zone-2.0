@@ -1,7 +1,121 @@
 import { defineConfig } from 'vite';
-import { SITE_URL } from './src/config.js';
+import {
+  CONTACT,
+  FEATURED_REVIEW,
+  HOURS,
+  RATING,
+  REVIEWS,
+  SITE_URL,
+  WHATSAPP_DEFAULT_MESSAGE,
+  fmtTime,
+  fmtTimeShort,
+  formatHoursSummary,
+  groupHours,
+  waLink,
+} from './src/config.js';
 
 const origin = SITE_URL.replace(/\/+$/, '');
+
+const escapeHtml = (s) =>
+  String(s).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]);
+
+const decodeAttr = (s) =>
+  String(s)
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+
+function setAttr(tag, name, value) {
+  const escaped = escapeHtml(value);
+  const pattern = new RegExp(`\\s${name}=(["'])[^"']*\\1`, 'i');
+  if (pattern.test(tag)) return tag.replace(pattern, ` ${name}="${escaped}"`);
+  return tag.replace(/>$/, ` ${name}="${escaped}">`);
+}
+
+function getAttr(tag, name) {
+  const m = tag.match(new RegExp(`\\s${name}=(["'])([^"']*)\\1`, 'i'));
+  return m ? decodeAttr(m[2]) : undefined;
+}
+
+function replaceElementContent(html, tagName, dataAttr, renderInner, transformOpenTag) {
+  const re = new RegExp(`(<${tagName}\\b[^>]*\\b${dataAttr}\\b[^>]*>)([\\s\\S]*?)(<\\/${tagName}>)`, 'gi');
+  return html.replace(re, (_, open, current, close) => {
+    const nextOpen = transformOpenTag ? transformOpenTag(open) : open;
+    return `${nextOpen}${renderInner(open, current)}${close}`;
+  });
+}
+
+function prerenderBusinessHtml(html) {
+  const mon = HOURS.find((h) => h.day === 1);
+  const currentYear = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', year: 'numeric' }).format(new Date());
+
+  const hoursRows = groupHours(HOURS)
+    .map(({ days, open, close }) => {
+      const label = days.length > 1 ? `${days[0].label.slice(0, 3)} to ${days.at(-1).label.slice(0, 3)}` : days[0].label;
+      return `<tr data-days="${escapeHtml(days.map((d) => d.day).join(','))}"><th scope="row">${escapeHtml(label)}</th><td>${escapeHtml(fmtTime(open))} to ${escapeHtml(fmtTime(close))}</td></tr>`;
+    })
+    .join('');
+
+  const breakdownHtml = [5, 4, 3, 2, 1]
+    .map((s) => {
+      const count = RATING.breakdown[s];
+      const ratio = RATING.count ? count / RATING.count : 0;
+      return `<div class="bar"><span>${s}</span><span class="bar__track"><i style="--r:${ratio}"></i></span><span>${escapeHtml(count)}</span></div>`;
+    })
+    .join('');
+
+  const reviewsHtml = REVIEWS.map(
+    (r) => `<article class="review"><p>${escapeHtml(r.text)}</p><h3>${escapeHtml(r.name)}</h3><span>${escapeHtml(r.stars)} stars on Google</span></article>`
+  ).join('');
+
+  let out = html;
+
+  // Populate anchor destinations (keeping existing attributes intact for analytics & progressive JS).
+  out = out.replace(/<a\b[^>]*>/gi, (tag) => {
+    if (/\bdata-wa\b/.test(tag)) return setAttr(tag, 'href', waLink(getAttr(tag, 'data-wa-msg') || undefined));
+    if (/\bdata-builder-send\b/.test(tag)) return setAttr(tag, 'href', waLink());
+    if (/\bdata-tel(?:-link)?\b/.test(tag)) return setAttr(tag, 'href', CONTACT.phoneHref);
+    if (/\bdata-directions\b/.test(tag)) return setAttr(tag, 'href', CONTACT.directionsUrl);
+    if (/\bdata-maps\b/.test(tag)) return setAttr(tag, 'href', CONTACT.mapsUrl);
+    if (/\bdata-instagram\b/.test(tag)) return setAttr(tag, 'href', CONTACT.instagramUrl);
+    return tag;
+  });
+
+  out = replaceElementContent(out, 'a', 'data-tel', () => escapeHtml(CONTACT.phoneDisplay));
+  out = replaceElementContent(out, 'span', 'data-tel-text', () => escapeHtml(CONTACT.phoneDisplay));
+  out = replaceElementContent(out, 'address', 'data-address', () => CONTACT.addressLines.map(escapeHtml).join('<br>'));
+  out = replaceElementContent(out, 'p', 'data-landmark', () => escapeHtml(CONTACT.landmark));
+  out = replaceElementContent(out, 'p', 'data-hero-location', () => escapeHtml(CONTACT.heroLocation));
+  out = replaceElementContent(out, 'span', 'data-year', () => escapeHtml(currentYear));
+  out = replaceElementContent(out, 'table', 'data-hours', () => `<tbody>${hoursRows}</tbody>`);
+  if (mon) out = replaceElementContent(out, 'dd', 'data-opening-time', () => escapeHtml(fmtTimeShort(mon.open)));
+  out = replaceElementContent(out, 'p', 'data-faq-hours', () => escapeHtml(formatHoursSummary(HOURS)));
+  out = replaceElementContent(
+    out,
+    'span',
+    'data-rating-score',
+    (open) => escapeHtml(RATING.score.toFixed(Number(getAttr(open, 'data-decimals') || 1))),
+    (open) => setAttr(open, 'data-count', String(RATING.score))
+  );
+  out = replaceElementContent(out, 'span', 'data-rating-count', () => escapeHtml(RATING.count));
+  out = replaceElementContent(out, 'span', 'data-rating-five', () => escapeHtml(RATING.breakdown[5]));
+  out = replaceElementContent(out, 'div', 'data-breakdown', () => breakdownHtml);
+  out = replaceElementContent(out, 'p', 'data-featured-text', () => `“${escapeHtml(FEATURED_REVIEW.text)}”`);
+  out = replaceElementContent(out, 'cite', 'data-featured-by', () => escapeHtml(FEATURED_REVIEW.by));
+  out = replaceElementContent(out, 'div', 'data-reviews', () => reviewsHtml);
+  out = replaceElementContent(out, 'p', 'data-bubble', () => escapeHtml(WHATSAPP_DEFAULT_MESSAGE));
+
+  return out;
+}
+
+const prerenderPlugin = {
+  name: 'prerender-business-html',
+  transformIndexHtml(html) {
+    return prerenderBusinessHtml(html);
+  },
+};
 
 function canonicalPath(path = '/') {
   const raw = path.split(/[?#]/)[0] || '/';
@@ -63,5 +177,5 @@ const seoFilesPlugin = {
 };
 
 export default defineConfig({
-  plugins: [canonicalPlugin, seoFilesPlugin],
+  plugins: [prerenderPlugin, canonicalPlugin, seoFilesPlugin],
 });
