@@ -14,6 +14,9 @@
 // Shared public site origin (no trailing slash). Reused by canonical URLs, sitemap, metadata and structured data.
 export const SITE_URL = 'https://hybridzone2.vercel.app';
 
+// Click counting. Off until the owner agrees: read docs/click-counting.md before changing this.
+export const ANALYTICS = { enabled: false, websiteId: '' };
+
 export const BUSINESS = {
   name: 'Hybrid Zone 2.0',
   locality: 'Manapakkam',

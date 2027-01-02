@@ -5,6 +5,7 @@ import './styles/main.css';
 import { render } from './lib/render.js';
 import { createWall } from './lib/wall.js';
 import { initBuilder, initDock, initHeader, initHours, initMenu } from './lib/ui.js';
+import { initAnalytics } from './lib/analytics.js';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saveData = Boolean(navigator.connection?.saveData);
@@ -13,6 +14,7 @@ let lenis;
 
 render();
 initBuilder();
+initAnalytics();
 initDock();
 initHeader();
 
