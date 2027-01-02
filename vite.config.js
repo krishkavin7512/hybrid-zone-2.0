@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import {
+  BUSINESS,
   CONTACT,
   FEATURED_REVIEW,
   HOURS,
@@ -176,6 +177,49 @@ const seoFilesPlugin = {
   },
 };
 
+const structuredDataPlugin = {
+  name: 'structured-data',
+  transformIndexHtml(html, ctx) {
+    if (canonicalPath(ctx.path) !== '/' || /application\/ld\+json/i.test(html)) return html;
+
+    const data = {
+      '@context': 'https://schema.org',
+      '@type': 'ExerciseGym',
+      '@id': `${origin}/#gym`,
+      name: BUSINESS.name,
+      url: `${origin}/`,
+      telephone: CONTACT.phoneRaw,
+      image: `${origin}/og.jpg`,
+      logo: `${origin}/logo.svg`,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: CONTACT.addressLines.slice(0, 2).join(', '),
+        addressLocality: `${BUSINESS.locality}, ${BUSINESS.city}`,
+        addressRegion: BUSINESS.region,
+        postalCode: BUSINESS.postalCode,
+        addressCountry: BUSINESS.country,
+      },
+      hasMap: CONTACT.mapsUrl,
+      sameAs: [CONTACT.instagramUrl],
+      openingHoursSpecification: groupHours(HOURS).map(({ days, open, close }) => ({
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: days.map((d) => d.label),
+        opens: open,
+        closes: close,
+      })),
+    };
+
+    return [
+      {
+        tag: 'script',
+        attrs: { type: 'application/ld+json' },
+        children: JSON.stringify(data).replace(/</g, '\\u003c'),
+        injectTo: 'head',
+      },
+    ];
+  },
+};
+
 export default defineConfig({
-  plugins: [prerenderPlugin, canonicalPlugin, seoFilesPlugin],
+  plugins: [prerenderPlugin, canonicalPlugin, structuredDataPlugin, seoFilesPlugin],
 });
